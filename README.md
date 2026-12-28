@@ -7,7 +7,7 @@ Work in progress: the validation engine is finished, the designed page is next.
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 22.12 or newer.
+You need [Node.js](https://nodejs.org) version 24 (or 22.12 and later 22.x).
 
 ```
 npm install     download the libraries (once)
