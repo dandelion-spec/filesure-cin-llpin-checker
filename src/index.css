@@ -11,13 +11,16 @@
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   --color-page: #f8f9fc;
+  --color-panel: #ffffff;
   --color-main: #6251b5;
   --color-main-dark: #4f4097;
   --color-main-pale: #f3f1fb;
+  --color-on-main: #ffffff;
   --color-ink: #182033;
   --color-quiet: #4b5563;
   --color-line: #e2e5ee;
   --color-control: #858c9c;
+  --color-placeholder: #6b7280;
   --color-valid: #15803d;
   --color-valid-pale: #ecfdf3;
   --color-invalid: #b91c1c;
@@ -25,21 +28,34 @@
   --color-note: #92400e;
   --color-note-pale: #fffbeb;
 
-  --animate-reveal: reveal 160ms ease-out;
+  --shadow-panel: 0 1px 2px rgb(24 32 51 / 0.04), 0 8px 24px rgb(24 32 51 / 0.05);
+  --shadow-focus: 0 0 0 4px rgb(98 81 181 / 0.18);
+
+  --animate-reveal: reveal 180ms ease-out;
+  --animate-expand: expand 180ms ease-out;
   @keyframes reveal {
     from {
       opacity: 0;
       transform: translateY(-4px);
     }
   }
+  /* Rows below must move down as details open, so this one changes height. */
+  @keyframes expand {
+    from {
+      opacity: 0;
+      grid-template-rows: 0fr;
+    }
+  }
 }
 
 /* The white panel used for the input, the table and the phone cards. */
 @utility surface {
-  @apply rounded-xl border border-line bg-white;
-  box-shadow:
-    0 1px 2px rgb(24 32 51 / 0.04),
-    0 8px 24px rgb(24 32 51 / 0.05);
+  @apply rounded-xl border border-line bg-panel shadow-panel;
+}
+
+/* Every button: colours fade, and it dips slightly when pressed. */
+@utility press {
+  @apply transition duration-150 active:not-disabled:scale-[0.98];
 }
 
 @layer base {

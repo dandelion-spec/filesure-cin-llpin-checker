@@ -1,7 +1,7 @@
 import { Check, CircleX, Minus, TriangleAlert, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { CheckResult, CinPart } from '../engine/types'
-import { checklist, type ChecklistItem } from '../utils/describeResult'
+import { checklist, cleanedText, type ChecklistItem } from '../utils/describeResult'
 import { shorten } from '../utils/format'
 import { detailsId } from './ResultPieces'
 
@@ -80,7 +80,7 @@ const OUTCOMES: Record<ChecklistItem['outcome'], { Icon: typeof Check; colour: s
 export function ResultDetails({ result }: { result: CheckResult }) {
   const { errors, notes, changes } = result
   return (
-    <div id={detailsId(result.lineNumber)} className="animate-reveal rounded-lg bg-page p-4 md:p-6">
+    <div id={detailsId(result.lineNumber)} className="rounded-lg bg-page p-4 md:p-6">
       <Breakdown result={result} />
       {errors.length > 0 && (
         <Row title={errors.length === 1 ? 'Problem' : `${errors.length} problems`}>
@@ -107,11 +107,11 @@ export function ResultDetails({ result }: { result: CheckResult }) {
         </Row>
       )}
       <Row title="Cleaning">
-        <dl className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 gap-y-1">
+        <dl className="grid grid-cols-[3.75rem_minmax(0,1fr)] gap-x-2 gap-y-1 max-sm:text-[13px]">
           <dt className="text-quiet">Typed</dt>
           <dd className="font-mono break-all whitespace-pre-wrap">{shorten(result.original, 120)}</dd>
           <dt className="text-quiet">Cleaned</dt>
-          <dd className="font-mono break-all">{shorten(result.cleaned, 120) || '(nothing left)'}</dd>
+          <dd className="font-mono break-all">{shorten(cleanedText(result), 120) || '(nothing left)'}</dd>
         </dl>
         {changes.length > 0 && <p className="mt-2">{changes.join(' ')}</p>}
       </Row>

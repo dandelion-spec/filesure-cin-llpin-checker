@@ -3,12 +3,6 @@ import { MAX_LINES } from '../engine/inputProcessor'
 import type { Summary } from '../engine/types'
 import { formatCount, plural } from '../utils/format'
 
-/** One sentence for screen readers, which hear it after every check. */
-export function summaryText({ checked, valid, invalid, duplicates, notChecked }: Summary): string {
-  const text = `${formatCount(checked)} checked, ${formatCount(valid)} valid, ${formatCount(invalid)} invalid, ${plural(duplicates, 'duplicate')}`
-  return notChecked > 0 ? `${text}. ${plural(notChecked, 'line')} not checked.` : text
-}
-
 export function SummaryBar({ summary }: { summary: Summary }) {
   const { checked, valid, invalid, duplicates, notChecked } = summary
   return (

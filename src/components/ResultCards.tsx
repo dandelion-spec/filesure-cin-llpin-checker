@@ -1,4 +1,5 @@
 import { factColumns } from '../utils/describeResult'
+import { Expandable } from './Expandable'
 import { NumberText } from './NumberText'
 import { ResultDetails } from './ResultDetails'
 import { DetailsToggle, FactText, Messages, Status } from './ResultPieces'
@@ -39,11 +40,13 @@ export function ResultCards({ results, openLines, onToggle }: ResultsProps) {
             <div className="mt-2">
               <DetailsToggle result={result} open={open} onToggle={onToggle} />
             </div>
-            {open && (
-              <div className="-mx-2 mt-1 mb-2 sm:-mx-4 sm:mb-3">
-                <ResultDetails result={result} />
-              </div>
-            )}
+            <div className="-mx-2 sm:-mx-4">
+              <Expandable open={open}>
+                <div className="pt-1 pb-2 sm:pb-3">
+                  <ResultDetails result={result} />
+                </div>
+              </Expandable>
+            </div>
           </li>
         )
       })}

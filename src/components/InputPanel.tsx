@@ -18,7 +18,7 @@ interface InputPanelProps {
 }
 
 const QUIET_BUTTON =
-  'min-h-11 rounded-lg px-3 font-medium text-main transition-colors duration-150 hover:bg-main-pale active:bg-line disabled:cursor-default disabled:text-quiet disabled:hover:bg-transparent'
+  'press min-h-11 flex-auto rounded-lg px-4 font-medium whitespace-nowrap text-main hover:bg-main-pale active:bg-line disabled:cursor-default disabled:text-quiet disabled:hover:bg-transparent sm:flex-none'
 
 export function InputPanel(props: InputPanelProps) {
   const { inputRef, text, showEmptyError, undoMessage } = props
@@ -34,8 +34,8 @@ export function InputPanel(props: InputPanelProps) {
       }}
       className="surface p-4 sm:p-6"
     >
-      <div className="mb-2 flex items-baseline justify-between gap-4">
-        <label htmlFor="numbers" className="font-medium">
+      <div className="mb-2 flex items-baseline justify-between gap-3">
+        <label htmlFor="numbers" className="font-medium max-[359px]:text-sm">
           CINs and LLPINs, one per line
         </label>
         <span id="line-count" className="shrink-0 text-sm text-quiet tabular-nums">
@@ -45,7 +45,7 @@ export function InputPanel(props: InputPanelProps) {
       <textarea
         id="numbers"
         ref={inputRef}
-        rows={8}
+        rows={7}
         wrap="off"
         value={text}
         onChange={(event) => props.onChange(event.target.value)}
@@ -56,7 +56,7 @@ export function InputPanel(props: InputPanelProps) {
         autoComplete="off"
         aria-invalid={showEmptyError}
         aria-describedby={showEmptyError ? 'empty-error' : 'line-count'}
-        className={`block w-full resize-y rounded-lg border bg-white p-3 font-mono text-base leading-7 transition-colors duration-150 placeholder:text-[#6b7280] focus-visible:outline-offset-0 ${
+        className={`block w-full resize-y rounded-lg border bg-panel p-3 font-mono text-base leading-7 transition-[border-color,box-shadow] duration-150 placeholder:text-placeholder focus-visible:border-main focus-visible:shadow-focus focus-visible:outline-offset-0 ${
           showEmptyError ? 'border-invalid' : 'border-control hover:border-quiet'
         }`}
       />
@@ -77,7 +77,7 @@ export function InputPanel(props: InputPanelProps) {
           <button
             type="button"
             onClick={props.onUndo}
-            className="min-h-11 rounded font-medium text-main underline underline-offset-4 hover:text-main-dark sm:min-h-0"
+            className="min-h-11 rounded px-1 font-medium text-main underline underline-offset-4 transition-colors duration-150 hover:text-main-dark"
           >
             Undo
           </button>
@@ -86,7 +86,7 @@ export function InputPanel(props: InputPanelProps) {
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button
           type="submit"
-          className="min-h-11 w-full rounded-lg bg-main px-6 font-medium text-white transition-colors duration-150 hover:bg-main-dark active:bg-ink sm:w-auto"
+          className="press min-h-11 w-full rounded-lg bg-main px-6 font-medium text-on-main hover:bg-main-dark active:bg-ink sm:w-auto"
         >
           Check numbers
         </button>

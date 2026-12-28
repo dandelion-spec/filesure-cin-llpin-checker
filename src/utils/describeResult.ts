@@ -1,6 +1,7 @@
 // Turns a result object into what the table, cards and details show.
 // It never decides whether a number is valid. That is the engine's job.
-import type { CheckResult, Fact } from '../engine/types'
+import type { CheckResult, Fact, Summary } from '../engine/types'
+import { formatCount, plural } from './format'
 
 export interface FactColumn {
   label: string
@@ -37,6 +38,15 @@ export function factColumns({ facts, parts }: CheckResult): FactColumn[] {
 
 /** Short enough for a narrow column. The error message explains the rest. */
 export const factText = (fact: Fact) => (fact.status === 'unreadable' ? 'Not known' : fact.text)
+
+/** The number after cleaning. A valid LLPIN gets its hyphen: AAA-1234. */
+export const cleanedText = (result: CheckResult) => (result.valid ? result.display : result.cleaned)
+
+/** One sentence, for screen readers and for the copied text. */
+export function summaryText({ checked, valid, invalid, duplicates, notChecked }: Summary): string {
+  const text = `${formatCount(checked)} checked, ${formatCount(valid)} valid, ${formatCount(invalid)} invalid, ${plural(duplicates, 'duplicate')}`
+  return notChecked > 0 ? `${text}. ${plural(notChecked, 'line')} not checked.` : text
+}
 
 export interface ChecklistItem {
   label: string

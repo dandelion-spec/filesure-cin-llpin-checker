@@ -1,5 +1,6 @@
 import type { CheckResult } from '../engine/types'
 import { factColumns } from '../utils/describeResult'
+import { Expandable } from './Expandable'
 import { NumberText } from './NumberText'
 import { ResultDetails } from './ResultDetails'
 import { DetailsToggle, FactText, Messages, Status } from './ResultPieces'
@@ -44,7 +45,7 @@ export function ResultsTable({ results, openLines, onToggle }: ResultsProps) {
       {results.map((result) => {
         const open = openLines.has(result.lineNumber)
         return (
-          <tbody key={result.lineNumber} className="border-t border-line first-of-type:border-t-0">
+          <tbody key={result.lineNumber} className="border-t border-line transition-colors duration-150 first-of-type:border-t-0 hover:bg-page/60">
             <tr className="*:pt-4 *:pr-4 *:align-baseline">
               <td className="pl-6 text-quiet tabular-nums">{result.lineNumber}</td>
               <th scope="row" className="font-normal">
@@ -68,13 +69,11 @@ export function ResultsTable({ results, openLines, onToggle }: ResultsProps) {
                 <Messages result={result} />
               </td>
             </tr>
-            {open && (
-              <tr>
-                <td colSpan={9} className="px-6 pb-6">
-                  <ResultDetails result={result} />
-                </td>
-              </tr>
-            )}
+            <Expandable open={open} row>
+              <div className="px-6 pb-6">
+                <ResultDetails result={result} />
+              </div>
+            </Expandable>
           </tbody>
         )
       })}

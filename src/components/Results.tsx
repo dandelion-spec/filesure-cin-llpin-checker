@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { CheckReport } from '../engine/types'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { formatCount } from '../utils/format'
+import { ResultActions } from './ResultActions'
 import { ResultCards } from './ResultCards'
 import { ResultsTable } from './ResultsTable'
 import { SummaryBar } from './SummaryBar'
@@ -34,7 +35,10 @@ export function Results({ report, outdated }: ResultsSectionProps) {
   const rows = { results: results.slice(0, shown), openLines, onToggle: toggle }
   const heading = (
     <div className="space-y-3">
-      <SummaryBar summary={summary} />
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <SummaryBar summary={summary} />
+        <ResultActions report={report} />
+      </div>
       {outdated && (
         <p className="rounded-lg bg-note-pale px-3 py-2 text-sm text-note">
           You changed the list after this check. Press “Check numbers” to update the results.
@@ -61,7 +65,7 @@ export function Results({ report, outdated }: ResultsSectionProps) {
           <button
             type="button"
             onClick={() => setShown(shown + PAGE_SIZE)}
-            className="min-h-11 rounded-lg border border-control bg-white px-4 font-medium transition-colors duration-150 hover:border-main hover:text-main active:bg-main-pale"
+            className="press min-h-11 rounded-lg border border-control bg-panel px-4 font-medium hover:border-main hover:text-main active:bg-main-pale"
           >
             Show {Math.min(PAGE_SIZE, remaining)} more
           </button>

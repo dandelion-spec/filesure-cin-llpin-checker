@@ -4,10 +4,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { ResultCards } from '../src/components/ResultCards'
 import { ResultsTable } from '../src/components/ResultsTable'
-import { summaryText } from '../src/components/SummaryBar'
 import { checkIdentifiers } from '../src/engine/checkIdentifiers'
 import { EXAMPLE } from '../src/example'
-import { checklist, factColumns } from '../src/utils/describeResult'
+import { checklist, factColumns, summaryText } from '../src/utils/describeResult'
 import { shorten } from '../src/utils/format'
 
 const check = (text: string) => checkIdentifiers(text, 2026)

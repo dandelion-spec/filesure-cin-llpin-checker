@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { InputPanel } from './components/InputPanel'
-import { Intro } from './components/Intro'
+import { HowItWorks } from './components/HowItWorks'
+import { FormatGuide, Intro } from './components/Intro'
 import { Results } from './components/Results'
-import { summaryText } from './components/SummaryBar'
 import { checkIdentifiers } from './engine/checkIdentifiers'
 import type { CheckReport } from './engine/types'
 import { EXAMPLE } from './example'
+import { summaryText } from './utils/describeResult'
 
 /** One finished check, with the text it was made from. */
 interface Checked {
@@ -50,9 +51,9 @@ export default function App() {
   }
 
   return (
-    <main className="mx-auto max-w-[1328px] px-4 py-8 sm:px-6 lg:py-12">
-      <div className="grid gap-6 lg:grid-cols-[5fr_7fr] lg:gap-12">
-        <Intro />
+    <main className="mx-auto max-w-[1328px] px-4 pt-8 pb-12 sm:px-6 sm:pt-14 sm:pb-16">
+      <Intro />
+      <div className="mx-auto mt-6 max-w-[760px] sm:mt-8">
         <InputPanel
           inputRef={inputRef}
           text={text}
@@ -88,11 +89,15 @@ export default function App() {
         {checked ? summaryText(checked.report.summary) : ''}
       </p>
 
-      {checked && (
-        <section ref={resultsRef} aria-label="Results" className="mt-8 scroll-mt-4">
+      {checked ? (
+        <section ref={resultsRef} aria-label="Results" className="mt-6 scroll-mt-4">
           <Results key={checked.id} report={checked.report} outdated={checked.text !== text} />
         </section>
+      ) : (
+        <FormatGuide />
       )}
+
+      <HowItWorks />
     </main>
   )
 }

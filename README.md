@@ -3,7 +3,8 @@
 Checks the format of Indian company (CIN) and LLP (LLPIN) numbers and explains what each part means.
 It does not look anything up in MCA records.
 
-Work in progress: the validation engine and the page are finished. CSV export, copy, the "How this works" section and publishing come next.
+Paste numbers one per line, press "Check numbers", then download the results as a CSV file or copy them as text.
+Everything runs in the browser. The page has not been published yet.
 
 ## Run it
 
@@ -13,6 +14,8 @@ You need [Node.js](https://nodejs.org) version 24 (or 22.12 and later 22.x).
 npm install     download the libraries (once)
 npm test        run the automated tests
 npm run dev     start the page, then open the address it prints
+npm run build   check the types and make the final files in dist/
+npm run preview open those final files
 ```
 
 ## Libraries

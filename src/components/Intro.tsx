@@ -5,23 +5,30 @@ const FORMATS = [
 
 export function Intro() {
   return (
-    <header>
-      <h1 className="text-[2rem] leading-tight font-semibold tracking-[-0.02em] text-balance lg:text-[2.75rem]">
+    <header className="text-center">
+      <h1 className="text-[clamp(1.75rem,8.4vw,2.75rem)] leading-tight font-semibold tracking-[-0.02em] text-balance">
         CIN & LLPIN Checker
       </h1>
-      <p className="mt-3 max-w-[34ch] text-lg text-quiet">
-        Paste company and LLP numbers. See what each one means and what is wrong.
+      <p className="mt-2 text-lg text-balance text-quiet">
+        Paste company and LLP numbers.{' '}
+        <span className="sm:block">See what each one means and what is wrong.</span>
       </p>
-      <dl className="mt-8 hidden max-w-sm lg:block">
-        {FORMATS.map(({ name, who, shape, example }) => (
-          <div key={name} className="border-t border-line py-4">
-            <dt className="text-sm text-quiet">
-              <span className="font-semibold text-ink">{name}</span> · {who}, {shape}
-            </dt>
-            <dd className="mt-1 font-mono text-[15px] font-medium">{example}</dd>
-          </div>
-        ))}
-      </dl>
     </header>
+  )
+}
+
+/** The shape of each number. Shown under the box until there are results. */
+export function FormatGuide() {
+  return (
+    <dl className="mx-auto mt-6 grid max-w-[760px] gap-x-8 gap-y-4 px-4 sm:grid-cols-2 sm:px-6">
+      {FORMATS.map(({ name, who, shape, example }) => (
+        <div key={name}>
+          <dt className="text-sm text-quiet">
+            <span className="font-semibold text-ink">{name}</span> · {who}, {shape}
+          </dt>
+          <dd className="mt-0.5 font-mono text-[15px] font-medium">{example}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }
