@@ -48,6 +48,9 @@
   }
 }
 
+/* A phone with very large browser text: labels go above their values. */
+@custom-variant big-text (@media (max-width: 19.9rem));
+
 /* The white panel used for the input, the table and the phone cards. */
 @utility surface {
   @apply rounded-xl border border-line bg-panel shadow-panel;
@@ -55,7 +58,7 @@
 
 /* Every button: colours fade, and it dips slightly when pressed. */
 @utility press {
-  @apply transition duration-150 active:not-disabled:scale-[0.98];
+  @apply transition duration-150 motion-safe:active:not-disabled:scale-[0.98];
 }
 
 @layer base {
@@ -68,6 +71,13 @@
   :focus-visible {
     outline: 2px solid var(--color-main);
     outline-offset: 2px;
+  }
+}
+
+/* Windows high contrast mode removes background colours, so buttons need an edge. */
+@media (forced-colors: active) {
+  button {
+    border: 1px solid ButtonBorder;
   }
 }
 

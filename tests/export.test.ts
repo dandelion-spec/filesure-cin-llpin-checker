@@ -184,6 +184,6 @@ describe('How this works', () => {
   })
   it('explains its example the way the engine reads it', () => {
     const parts = check('L17110MH1973PLC019786').results[0]!.parts
-    for (const { text, label } of parts) expect(html).toMatch(new RegExp(`>${text}</span><span[^>]*>${label}<`))
+    for (const { text, label } of parts) expect(html).toMatch(new RegExp(`>${text}</span> <span[^>]*>${label}<`))
   })
 })

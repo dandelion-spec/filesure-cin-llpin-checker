@@ -13,14 +13,14 @@ export interface ResultsProps {
 
 // Widths fit the longest usual answer, so that a row stays on one line.
 const COLUMNS: [label: string, width: string][] = [
-  ['Line', 'w-[64px]'],
-  ['Number', 'w-[218px]'],
-  ['Result', 'w-[144px]'],
-  ['Entity', 'w-[80px]'],
-  ['Listing', 'w-[122px]'],
+  ['Line', 'w-[4rem]'],
+  ['Number', 'w-[13.625rem]'],
+  ['Result', 'w-[9rem]'],
+  ['Entity', 'w-[5rem]'],
+  ['Listing', 'w-[7.625rem]'],
   ['State', 'w-auto'],
-  ['Year', 'w-[90px]'],
-  ['Company type', 'w-[186px]'],
+  ['Year', 'w-[5.625rem]'],
+  ['Company type', 'w-[11.625rem]'],
 ]
 
 /**
@@ -29,15 +29,18 @@ const COLUMNS: [label: string, width: string][] = [
  */
 export function ResultsTable({ results, openLines, onToggle }: ResultsProps) {
   return (
-    <table className="w-full table-fixed text-left text-[15px]">
-      <thead className="border-y border-line bg-page text-[13px] text-quiet">
+    <table className="w-full table-fixed text-left text-[0.9375rem]">
+      <caption className="sr-only">
+        Each number has a row with its answers, then a row with its message.
+      </caption>
+      <thead className="border-y border-line bg-page text-[0.8125rem] text-quiet">
         <tr>
           {COLUMNS.map(([label, width]) => (
             <th key={label} scope="col" className={`${width} py-2.5 pr-4 font-medium first:pl-6`}>
               {label}
             </th>
           ))}
-          <th scope="col" className="w-[124px]">
+          <th scope="col" className="w-[7.75rem]">
             <span className="sr-only">Details</span>
           </th>
         </tr>
@@ -47,7 +50,7 @@ export function ResultsTable({ results, openLines, onToggle }: ResultsProps) {
         return (
           <tbody key={result.lineNumber} className="border-t border-line transition-colors duration-150 first-of-type:border-t-0 hover:bg-page/60">
             <tr className="*:pt-4 *:pr-4 *:align-baseline">
-              <td className="pl-6 text-quiet tabular-nums">{result.lineNumber}</td>
+              <td rowSpan={2} className="pl-6 text-quiet tabular-nums">{result.lineNumber}</td>
               <th scope="row" className="font-normal">
                 <NumberText result={result} />
               </th>
@@ -64,14 +67,13 @@ export function ResultsTable({ results, openLines, onToggle }: ResultsProps) {
               </td>
             </tr>
             <tr>
-              <td />
               <td colSpan={8} className="pt-1 pr-6 pb-4">
                 <Messages result={result} />
               </td>
             </tr>
             <Expandable open={open} row>
               <div className="px-6 pb-6">
-                <ResultDetails result={result} />
+                <ResultDetails result={result} heading="h3" />
               </div>
             </Expandable>
           </tbody>

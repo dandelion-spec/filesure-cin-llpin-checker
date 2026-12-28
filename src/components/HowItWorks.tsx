@@ -24,7 +24,7 @@ function Topic({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
       <h3 className="font-semibold">{title}</h3>
-      <div className="mt-1.5 space-y-2 text-[15px] leading-6 text-quiet">{children}</div>
+      <div className="mt-1.5 space-y-2 text-[0.9375rem] leading-6 text-quiet">{children}</div>
     </section>
   )
 }
@@ -49,15 +49,15 @@ export function HowItWorksContent() {
       </div>
 
       <Topic title="How a CIN is read">
-        <p>Each part has a fixed place. This is how L17110MH1973PLC019786 splits up:</p>
+        <p className="wrap-anywhere">Each part has a fixed place. This is how L17110MH1973PLC019786 splits up:</p>
         <dl className="divide-y divide-line border-y border-line">
           {CIN_PARTS.map(([example, name, meaning]) => (
-            <div key={name} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 py-2.5 sm:grid-cols-[4.5rem_10rem_minmax(0,1fr)]">
+            <div key={name} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 big-text:grid-cols-1 py-2.5 sm:grid-cols-[4.5rem_10rem_minmax(0,1fr)]">
               <dt className="contents">
-                <span className="font-mono font-medium text-ink">{example}</span>
+                <span className="font-mono font-medium text-ink">{example}</span>{' '}
                 <span className="font-medium text-ink">{name}</span>
               </dt>
-              <dd className="col-start-2 sm:col-start-3">{meaning}</dd>
+              <dd className="col-start-2 big-text:col-start-1 sm:col-start-3">{meaning}</dd>
             </div>
           ))}
         </dl>
@@ -129,7 +129,7 @@ export function HowItWorksContent() {
 export function HowItWorks() {
   const [open, setOpen] = useState(false)
   return (
-    <section className="surface mx-auto mt-6 max-w-[760px] overflow-hidden">
+    <section className="surface mx-auto mt-6 max-w-[47.5rem] overflow-hidden">
       <h2>
         <button
           type="button"

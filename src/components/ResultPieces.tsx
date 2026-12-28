@@ -74,15 +74,17 @@ interface ToggleProps {
 }
 
 export const detailsId = (lineNumber: number) => `details-${lineNumber}`
+export const toggleId = (lineNumber: number) => `toggle-${lineNumber}`
 
 export function DetailsToggle({ result, open, onToggle }: ToggleProps) {
   return (
     <button
       type="button"
+      id={toggleId(result.lineNumber)}
       aria-expanded={open}
       aria-controls={open ? detailsId(result.lineNumber) : undefined}
       onClick={() => onToggle(result.lineNumber)}
-      className="inline-flex min-h-11 items-center gap-1 rounded-md text-sm font-medium whitespace-nowrap text-main transition-colors duration-150 hover:text-main-dark min-[1200px]:min-h-6"
+      className="inline-flex min-h-11 items-center gap-1 rounded-md text-sm font-medium whitespace-nowrap text-main transition-colors duration-150 hover:text-main-dark min-[75rem]:min-h-6"
     >
       {open ? 'Hide details' : 'View details'}
       <span className="sr-only"> for line {result.lineNumber}</span>

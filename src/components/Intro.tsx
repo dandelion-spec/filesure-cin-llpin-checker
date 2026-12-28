@@ -20,13 +20,13 @@ export function Intro() {
 /** The shape of each number. Shown under the box until there are results. */
 export function FormatGuide() {
   return (
-    <dl className="mx-auto mt-6 grid max-w-[760px] gap-x-8 gap-y-4 px-4 sm:grid-cols-2 sm:px-6">
+    <dl className="mx-auto mt-6 grid max-w-[47.5rem] gap-x-8 gap-y-4 px-4 sm:grid-cols-2 sm:px-6">
       {FORMATS.map(({ name, who, shape, example }) => (
         <div key={name}>
           <dt className="text-sm text-quiet">
             <span className="font-semibold text-ink">{name}</span> · {who}, {shape}
           </dt>
-          <dd className="mt-0.5 font-mono text-[15px] font-medium">{example}</dd>
+          <dd className="mt-0.5 font-mono text-[0.9375rem] font-medium">{example}</dd>
         </div>
       ))}
     </dl>

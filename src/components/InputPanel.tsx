@@ -32,13 +32,14 @@ export function InputPanel(props: InputPanelProps) {
         event.preventDefault()
         props.onCheck()
       }}
+      aria-label="Numbers to check"
       className="surface p-4 sm:p-6"
     >
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <label htmlFor="numbers" className="font-medium max-[359px]:text-sm">
+        <label htmlFor="numbers" className="font-medium max-[22.4375rem]:text-sm">
           CINs and LLPINs, one per line
         </label>
-        <span id="line-count" className="shrink-0 text-sm text-quiet tabular-nums">
+        <span className="shrink-0 text-sm text-quiet tabular-nums">
           {plural(count, 'line')}
         </span>
       </div>
@@ -55,13 +56,16 @@ export function InputPanel(props: InputPanelProps) {
         autoCorrect="off"
         autoComplete="off"
         aria-invalid={showEmptyError}
-        aria-describedby={showEmptyError ? 'empty-error' : 'line-count'}
+        aria-describedby={showEmptyError ? 'empty-error format-hint' : 'format-hint'}
         className={`block w-full resize-y rounded-lg border bg-panel p-3 font-mono text-base leading-7 transition-[border-color,box-shadow] duration-150 placeholder:text-placeholder focus-visible:border-main focus-visible:shadow-focus focus-visible:outline-offset-0 ${
           showEmptyError ? 'border-invalid' : 'border-control hover:border-quiet'
         }`}
       />
+      <p id="format-hint" className="sr-only">
+        A CIN has 21 letters and digits. An LLPIN has 3 letters and 4 digits.
+      </p>
       {showEmptyError && (
-        <p id="empty-error" role="alert" className="mt-2 flex items-center gap-1.5 text-sm text-invalid">
+        <p id="empty-error" className="mt-2 flex items-center gap-1.5 text-sm text-invalid">
           <CircleAlert size={16} className="shrink-0" aria-hidden />
           Paste at least one CIN or LLPIN, or try an example.
         </p>
@@ -72,7 +76,7 @@ export function InputPanel(props: InputPanelProps) {
         </p>
       )}
       {undoMessage && (
-        <p role="status" className="mt-2 text-sm text-quiet">
+        <p className="mt-2 text-sm text-quiet">
           {undoMessage}{' '}
           <button
             type="button"
