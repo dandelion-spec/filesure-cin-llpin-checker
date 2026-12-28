@@ -1,5 +1,5 @@
 import { Check, CircleX, Minus, TriangleAlert, X } from 'lucide-react'
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useContext, type CSSProperties, type ReactNode } from 'react'
 import type { CheckResult, CinPart } from '../engine/types'
 import { checklist, cleanedText, type ChecklistItem } from '../utils/describeResult'
 import { shorten } from '../utils/format'
@@ -21,13 +21,14 @@ function Row({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /** One part of a CIN. A row on a phone, a column on a laptop. */
-function Part({ part }: { part: CinPart }) {
+function Part({ part, index }: { part: CinPart; index: number }) {
   const position = part.start === part.end ? `Position ${part.start}` : `Positions ${part.start} to ${part.end}`
   // The digits are already shown large, so repeating them would add nothing.
   const isPlainNumber = /^[0-9]+$/.test(part.text)
   return (
     <li
-      className={`grid grid-cols-[5rem_minmax(0,1fr)] gap-x-3 big-text:grid-cols-1 border-l-2 pl-3 lg:block lg:border-t-2 lg:border-l-0 lg:pt-2 lg:pl-0 ${
+      style={{ '--i': index } as CSSProperties}
+      className={`part grid grid-cols-[5rem_minmax(0,1fr)] gap-x-3 big-text:grid-cols-1 border-l-2 pl-3 lg:block lg:border-t-2 lg:border-l-0 lg:pt-2 lg:pl-0 ${
         part.valid ? 'border-accent' : 'border-invalid'
       }`}
     >
@@ -67,8 +68,8 @@ function Breakdown({ result }: { result: CheckResult }) {
   return (
     <Row title="Breakdown">
       <ol className="grid gap-3 lg:grid-cols-[0.8fr_1fr_1.2fr_1fr_1.6fr_1.4fr]">
-        {result.parts.map((part) => (
-          <Part key={part.key} part={part} />
+        {result.parts.map((part, index) => (
+          <Part key={part.key} part={part} index={index} />
         ))}
       </ol>
     </Row>

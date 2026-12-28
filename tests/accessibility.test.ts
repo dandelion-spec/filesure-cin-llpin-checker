@@ -62,7 +62,7 @@ describe('structure', () => {
   })
   it('labels the text box and describes what belongs in it', () => {
     expect(page).toContain('<label for="numbers"')
-    expect(page).toContain('aria-describedby="format-hint"')
+    expect(page).toContain('aria-describedby="format-hint enter-hint"')
     expect(page).toContain('id="format-hint"')
   })
   it('gives each table row its number as a header, and each column a name', () => {

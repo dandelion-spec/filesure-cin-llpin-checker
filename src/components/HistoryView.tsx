@@ -1,9 +1,11 @@
 import { CircleCheck, CircleX, Trash2 } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { splitLines, trimLine } from '../engine/inputProcessor'
 import { analyse } from '../history/analytics'
 import { MAX_SAVED, type SavedCheck } from '../history/historyStore'
+import { isMotionOff } from '../hooks/motionSetting'
 import { history, useHistory } from '../hooks/useHistory'
 import { VIEW_LINKS } from '../hooks/useView'
 import { ANNOUNCE, announceDeleted } from '../utils/announcements'
@@ -13,19 +15,37 @@ import { ConfirmDialog } from './ConfirmDialog'
 import { PageTitle } from './PageTitle'
 
 const BUTTON =
-  'press inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-control bg-panel px-4 text-[0.9375rem] font-medium whitespace-nowrap text-main hover:border-main hover:bg-soft active:bg-main-pale'
+  'press inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-control bg-panel px-4 text-[0.9375rem] font-medium max-w-full text-main hover:border-main hover:bg-soft active:bg-main-pale'
+
+const EASE = [0.16, 1, 0.3, 1] as const
 
 interface HistoryViewProps {
   onOpen: (check: SavedCheck) => void
   announce: (message: string) => void
 }
 
-function SavedCheckCard({ check, onOpen, onDelete }: { check: SavedCheck; onOpen: () => void; onDelete: () => void }) {
+interface SavedCheckCardProps {
+  check: SavedCheck
+  index: number
+  onOpen: () => void
+  onDelete: () => void
+}
+
+const deleteId = (id: string) => `delete-${id}`
+
+function SavedCheckCard({ check, index, onOpen, onDelete }: SavedCheckCardProps) {
   const { counts, text, savedAt } = check
   const when = formatDateTime(savedAt)
   const first = trimLine(splitLines(text).lines[0]?.original ?? '')
   return (
-    <li className="surface flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4 transition duration-150 hover:border-accent sm:px-6">
+    <motion.li
+      layout={isMotionOff() ? false : 'position'}
+      initial={isMotionOff() ? false : { opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0, transition: { duration: 0.5, delay: 0.1 + Math.min(index, 8) * 0.07, ease: EASE } }}
+      exit={{ opacity: 0, x: -80, transition: { duration: isMotionOff() ? 0 : 0.22 } }}
+      transition={{ type: 'spring', stiffness: 380, damping: 36 }}
+      className="surface gold-edge flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-4 sm:px-6"
+    >
       <div className="min-w-0">
         <h3 className="font-semibold">
           <time dateTime={new Date(savedAt).toISOString()}>{when}</time>
@@ -48,11 +68,11 @@ function SavedCheckCard({ check, onOpen, onDelete }: { check: SavedCheck; onOpen
         <button type="button" onClick={onOpen} className={BUTTON}>
           Open results<span className="sr-only"> from {when}</span>
         </button>
-        <button type="button" onClick={onDelete} data-delete className={BUTTON}>
+        <button type="button" onClick={onDelete} id={deleteId(check.id)} className={`${BUTTON} is-delete`}>
           <Trash2 size={16} aria-hidden /> Delete<span className="sr-only"> the check from {when}</span>
         </button>
       </div>
-    </li>
+    </motion.li>
   )
 }
 
@@ -60,16 +80,16 @@ function SavedCheckCard({ check, onOpen, onDelete }: { check: SavedCheck; onOpen
 export function HistoryView({ onOpen, announce }: HistoryViewProps) {
   const { checks, isStored } = useHistory()
   const [confirming, setConfirming] = useState(false)
-  const listRef = useRef<HTMLUListElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   function deleteCheck(id: string, index: number) {
     // The pressed button disappears, so the focus moves to the next one.
     flushSync(() => history.remove(id))
-    const buttons = listRef.current?.querySelectorAll<HTMLButtonElement>('[data-delete]')
-    const next = buttons?.[Math.min(index, buttons.length - 1)] ?? headingRef.current
-    next?.focus()
-    announce(announceDeleted(history.getChecks().length))
+    const left = history.getChecks()
+    const next = left[Math.min(index, left.length - 1)]
+    const target = next ? document.getElementById(deleteId(next.id)) : headingRef.current
+    target?.focus()
+    announce(announceDeleted(left.length))
   }
 
   function clearAll() {
@@ -117,23 +137,23 @@ export function HistoryView({ onOpen, announce }: HistoryViewProps) {
             <p className="mt-1 text-quiet">
               Check your own list and it will appear here. The example list is not saved.
             </p>
-            <a
-              href={VIEW_LINKS.checker}
-              className="mt-2 inline-flex min-h-11 items-center font-medium text-main underline underline-offset-4 hover:text-main-dark"
-            >
-              Go to the checker
+            <a href={VIEW_LINKS.checker} className="text-link mt-2 inline-flex min-h-11 items-center font-medium">
+              <span>Go to the checker</span>
             </a>
           </div>
         ) : (
-          <ul ref={listRef} className="mt-4 space-y-3">
-            {checks.map((check, index) => (
-              <SavedCheckCard
-                key={check.id}
-                check={check}
-                onOpen={() => onOpen(check)}
-                onDelete={() => deleteCheck(check.id, index)}
-              />
-            ))}
+          <ul className="mt-4 space-y-3">
+            <AnimatePresence mode="popLayout">
+              {checks.map((check, index) => (
+                <SavedCheckCard
+                  key={check.id}
+                  check={check}
+                  index={index}
+                  onOpen={() => onOpen(check)}
+                  onDelete={() => deleteCheck(check.id, index)}
+                />
+              ))}
+            </AnimatePresence>
           </ul>
         )}
       </section>

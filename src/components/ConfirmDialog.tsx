@@ -25,7 +25,7 @@ export function ConfirmDialog({ title, text, confirmLabel, onConfirm, onCancel }
       onClose={onCancel}
       aria-labelledby="dialog-title"
       aria-describedby="dialog-text"
-      className="surface m-auto w-[calc(100%-2rem)] max-w-md p-6 text-ink shadow-raised backdrop:bg-ink/50"
+      className="dialog surface m-auto w-[calc(100%-2rem)] max-w-md p-6 text-ink shadow-raised backdrop:bg-ink/50"
     >
       <h2 id="dialog-title" className="text-lg font-semibold">
         {title}

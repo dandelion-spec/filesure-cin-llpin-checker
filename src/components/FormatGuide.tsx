@@ -3,24 +3,6 @@ const FORMATS = [
   { name: 'LLPIN', who: 'LLP', shape: '3 letters and 4 digits', example: 'AAA-1234' },
 ]
 
-export function Intro() {
-  return (
-    <div className="text-center">
-      <h1
-        id="title-checker"
-        tabIndex={-1}
-        className="mx-auto w-fit text-[clamp(1.75rem,8.4vw,2.75rem)] leading-tight font-semibold tracking-[-0.02em] text-balance"
-      >
-        CIN & LLPIN Checker
-      </h1>
-      <p className="mt-3 text-lg text-balance">
-        Paste company and LLP numbers.{' '}
-        <span className="sm:block">See what each one means and what is wrong.</span>
-      </p>
-    </div>
-  )
-}
-
 /** The shape of each number. Shown under the box until there are results. */
 export function FormatGuide() {
   return (

@@ -1,9 +1,22 @@
 // Small pieces shared by the table and the phone cards, so both say the same.
 import { ChevronDown, CircleCheck, CircleX, Copy, TriangleAlert } from 'lucide-react'
+import type { CSSProperties } from 'react'
 import type { CheckResult, Fact } from '../engine/types'
 import { trimLine } from '../engine/inputProcessor'
 import { factText } from '../utils/describeResult'
 import { shorten } from '../utils/format'
+
+/** This many results arrive one after another. The rest come together with the last. */
+const ONE_BY_ONE = 12
+const STEP_MS = 140
+const START_MS = 250
+
+/** The class and delay that make a result arrive after the one above it. */
+export function arrival(arriving: boolean, index: number, className: string) {
+  if (!arriving) return { className }
+  const delay = `${START_MS + Math.min(index, ONE_BY_ONE) * STEP_MS}ms`
+  return { className: `${className} arriving`, style: { '--delay': delay } as CSSProperties }
+}
 
 export function Status({ valid }: { valid: boolean }) {
   const Icon = valid ? CircleCheck : CircleX
@@ -13,7 +26,7 @@ export function Status({ valid }: { valid: boolean }) {
         valid ? 'bg-valid-pale text-valid' : 'bg-invalid-pale text-invalid'
       }`}
     >
-      <Icon size={16} className="self-center" aria-hidden />
+      <Icon size={16} className="status-icon self-center" aria-hidden />
       {valid ? 'Format valid' : 'Invalid format'}
     </span>
   )
@@ -92,15 +105,11 @@ export function DetailsToggle({ result, open, onToggle }: ToggleProps) {
       aria-expanded={open}
       aria-controls={open ? detailsId(result.lineNumber) : undefined}
       onClick={() => onToggle(result.lineNumber)}
-      className="inline-flex min-h-11 items-center gap-1 rounded-md text-sm font-medium whitespace-nowrap text-main transition-colors duration-150 hover:text-main-dark min-[75rem]:min-h-6"
+      className="inline-flex min-h-11 items-center gap-1 rounded-md text-sm font-medium whitespace-nowrap text-main text-link min-[75rem]:min-h-6"
     >
-      {open ? 'Hide details' : 'View details'}
+      <span>{open ? 'Hide details' : 'View details'}</span>
       <span className="sr-only"> for line {result.lineNumber}</span>
-      <ChevronDown
-        size={16}
-        aria-hidden
-        className={`transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
-      />
+      <ChevronDown size={16} aria-hidden className={`transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
     </button>
   )
 }

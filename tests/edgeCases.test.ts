@@ -171,3 +171,11 @@ it('checks a full 2,000-line list in well under a second', () => {
   checkIdentifiers(text, YEAR)
   expect(performance.now() - start).toBeLessThan(1000)
 })
+
+describe('an LLPIN with a digit among its letters', () => {
+  it('is invalid, and is not guessed to be an LLPIN', () => {
+    const [result] = checkIdentifiers('AA0-1234', 2026).results
+    expect(result?.valid).toBe(false)
+    expect(result?.errors[0]?.message).toContain('does not look like a CIN or an LLPIN')
+  })
+})

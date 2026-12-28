@@ -3,23 +3,25 @@ import { factColumns } from '../utils/describeResult'
 import { Expandable } from './Expandable'
 import { NumberText } from './NumberText'
 import { ResultDetails } from './ResultDetails'
-import { DetailsToggle, FactText, Messages, Status } from './ResultPieces'
+import { arrival, DetailsToggle, FactText, Messages, Status } from './ResultPieces'
 
 export interface ResultsProps {
   results: CheckResult[]
   openLines: ReadonlySet<number>
   onToggle: (lineNumber: number) => void
+  /** True while the results arrive one by one. */
+  arriving?: boolean
 }
 
 // Widths fit the longest usual answer, so that a row stays on one line.
 const COLUMNS: [label: string, width: string][] = [
   ['Line', 'w-[4rem]'],
-  ['Number', 'w-[13.625rem]'],
+  ['Number', 'w-[14.125rem]'],
   ['Result', 'w-[9rem]'],
   ['Entity', 'w-[5rem]'],
   ['Listing', 'w-[7.625rem]'],
   ['State', 'w-auto'],
-  ['Year', 'w-[5.625rem]'],
+  ['Year', 'w-[5.125rem]'],
   ['Company type', 'w-[11.625rem]'],
 ]
 
@@ -28,9 +30,9 @@ const COLUMNS: [label: string, width: string][] = [
  * that explains the result, and the details when they are open. It stays a real
  * table, so the columns line up and screen readers can move by cell.
  */
-export function ResultsTable({ results, openLines, onToggle }: ResultsProps) {
+export function ResultsTable({ results, openLines, onToggle, arriving = false }: ResultsProps) {
   return (
-    <table className="w-full table-fixed text-left text-[0.9375rem]">
+    <table className="w-full table-fixed border-separate border-spacing-0 text-left text-[0.9375rem]">
       <caption className="sr-only">
         Each number has a row with its answers, then a row with its message.
       </caption>
@@ -46,11 +48,11 @@ export function ResultsTable({ results, openLines, onToggle }: ResultsProps) {
           </th>
         </tr>
       </thead>
-      {results.map((result) => {
+      {results.map((result, index) => {
         const open = openLines.has(result.lineNumber)
         return (
-          <tbody key={result.lineNumber} className="row-card">
-            <tr className="*:pt-7 *:pr-4 *:align-baseline">
+          <tbody key={result.lineNumber} {...arrival(arriving, index, 'row-card')}>
+            <tr className="*:pt-4 *:pr-4 *:align-baseline">
               <td rowSpan={2} className="pl-6 text-quiet tabular-nums">{result.lineNumber}</td>
               <th scope="row" className="font-normal">
                 <NumberText result={result} />

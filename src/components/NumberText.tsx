@@ -22,7 +22,7 @@ export function NumberText({ result }: { result: CheckResult }) {
         run.isWrong ? (
           <mark
             key={i}
-            className="rounded-sm bg-invalid-pale text-invalid underline decoration-2 underline-offset-4"
+            className="wrong-mark rounded-sm text-invalid"
           >
             {run.text}
           </mark>

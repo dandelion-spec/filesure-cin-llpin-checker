@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react'
 import { PageTitle } from './PageTitle'
+import { Reveal } from './Reveal'
 
 function Topic({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border-t border-line py-6 first:border-t-0 first:pt-0 last:pb-0">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      <div className="mt-2 space-y-2">{children}</div>
-    </section>
+    <Reveal className="border-t border-line py-6 first:border-t-0 first:pt-0 last:pb-0">
+      <section>
+        <h2 className="text-lg font-semibold">{title}</h2>
+        <div className="mt-2 space-y-2">{children}</div>
+      </section>
+    </Reveal>
   )
 }
 
@@ -62,7 +65,8 @@ export function AccessibilityView() {
           <List>
             <li>Tab moves forward and Shift+Tab moves back, in reading order.</li>
             <li>Enter or Space presses a button. Enter opens a link.</li>
-            <li>In the text box, Enter starts a new line. Press Tab to reach “Check identifiers”.</li>
+            <li>On a computer, Enter in the text box checks the list and Shift+Enter starts a new line.</li>
+            <li>On a phone or tablet, Enter starts a new line and “Check identifiers” checks the list.</li>
             <li>Escape closes the question that appears before the history is cleared.</li>
             <li>A dark green outline shows where you are.</li>
           </List>
@@ -76,7 +80,11 @@ export function AccessibilityView() {
         </Topic>
 
         <Topic title="Less motion">
-          <p>If your device is set to reduce motion, the page shows changes at once, without animation.</p>
+          <p>
+            If your device is set to reduce motion, the page shows changes at once, without animation. On other devices,
+            “Pause motion” in the top bar does the same, and this browser remembers it.
+          </p>
+          <p>Swiping sideways between pages is optional. The menu does the same.</p>
         </Topic>
 
         <Topic title="High contrast and colour">
@@ -88,8 +96,8 @@ export function AccessibilityView() {
 
         <Topic title="What we have tested">
           <p>
-            In December 2026 we tested with the keyboard, with automatic checks in Chrome, and with the Orca screen reader
-            in Chrome on Linux.
+            In December 2026 we tested with the keyboard, with automatic checks in Chrome, Firefox and WebKit (the engine
+            of Safari), and with the Orca screen reader in Chrome on Linux.
           </p>
           <p>
             We have not tested NVDA, JAWS, Narrator, VoiceOver or TalkBack yet, so some things may sound different there.

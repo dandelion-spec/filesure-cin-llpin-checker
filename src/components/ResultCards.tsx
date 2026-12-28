@@ -2,17 +2,17 @@ import { factColumns } from '../utils/describeResult'
 import { Expandable } from './Expandable'
 import { NumberText } from './NumberText'
 import { ResultDetails } from './ResultDetails'
-import { DetailsToggle, FactText, Messages, Status } from './ResultPieces'
+import { arrival, DetailsToggle, FactText, Messages, Status } from './ResultPieces'
 import type { ResultsProps } from './ResultsTable'
 
 /** Phone and tablet view: the same content as the table, one card per number. */
-export function ResultCards({ results, openLines, onToggle }: ResultsProps) {
+export function ResultCards({ results, openLines, onToggle, arriving = false }: ResultsProps) {
   return (
     <ul className="space-y-3">
-      {results.map((result) => {
+      {results.map((result, index) => {
         const open = openLines.has(result.lineNumber)
         return (
-          <li key={result.lineNumber} className="surface px-4 pt-4 pb-1 transition duration-150 hover:border-accent sm:px-6">
+          <li key={result.lineNumber} {...arrival(arriving, index, 'surface gold-edge px-4 pt-4 pb-1 sm:px-6')}>
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <span className="text-sm text-quiet">Line {result.lineNumber}</span>
               <Status valid={result.valid} />
@@ -27,7 +27,7 @@ export function ResultCards({ results, openLines, onToggle }: ResultsProps) {
                   <div
                     key={label}
                     style={{ gridColumn: `span ${span}` }}
-                    className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-3 big-text:grid-cols-1 md:block"
+                    className="grid grid-cols-[min(7.5rem,45%)_minmax(0,1fr)] wrap-anywhere gap-x-3 big-text:grid-cols-1 md:block"
                   >
                     <dt className="text-quiet md:text-[0.8125rem]">{label}</dt>
                     <dd>

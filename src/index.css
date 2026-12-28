@@ -4,10 +4,13 @@
 @import '@fontsource/ibm-plex-sans/latin-600.css';
 @import '@fontsource/ibm-plex-mono/latin-400.css';
 @import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/newsreader/latin-500.css';
+@import '@fontsource/newsreader/latin-500-italic.css';
 
 /* Every colour and font on the page is named here once. */
 @theme {
   --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-display: 'Newsreader', Georgia, serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   /* The five palette colours. */
@@ -16,6 +19,9 @@
   --color-panel: #f8f7ef;
   --color-main: #365640;
   --color-ink: #26342b;
+  /* Champagne gold is for lines, small decoration and icons on deep sage. It is
+     too pale for text on the light backgrounds (1.9 to 1). */
+  --color-gold: #c5a66a;
 
   /* Steps between them. Sage text would be too pale to read (2.6 to 1), so
      sage is for borders and lines, and small text uses the darker "quiet". */
@@ -41,8 +47,14 @@
   --shadow-button: 0 1px 2px rgb(38 52 43 / 0.2), 0 6px 16px -4px rgb(38 52 43 / 0.28);
   --shadow-focus: 0 0 0 4px rgb(120 149 117 / 0.28);
 
-  --animate-reveal: reveal 180ms ease-out;
-  --animate-expand: expand 180ms ease-out;
+  /* One rhythm: small feedback, panels, entrances. */
+  --quick: 160ms;
+  --panel: 260ms;
+  --enter: 520ms;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-reveal: reveal var(--panel) var(--ease);
+  --animate-expand: expand var(--panel) var(--ease);
   @keyframes reveal {
     from {
       opacity: 0;
@@ -61,37 +73,163 @@
 /* A phone with very large browser text: labels go above their values. */
 @custom-variant big-text (@media (max-width: 19.9rem));
 
-/* The warm white card used for the input, each result and "How this works". */
+/* The warm white card used for the input, each result and "How this works".
+   With a mouse, a soft light follows the pointer. */
 @utility surface {
   @apply rounded-2xl border border-line bg-panel shadow-panel;
+  background-image: radial-gradient(
+    22rem circle at var(--light-x, 50%) var(--light-y, 50%),
+    rgb(197 166 106 / var(--light, 0)),
+    transparent 70%
+  );
+  transition:
+    --light 300ms,
+    border-color var(--panel),
+    box-shadow var(--panel);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      --light: 0.13;
+    }
+  }
+}
+@property --light {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
 }
 
-/* One number in the table. Table rows cannot have round corners, so the card is
-   drawn behind them. The 0.75rem at the top is the gap between two cards. */
-@utility row-card {
+/* A gold line that draws itself down the side of a card under the pointer. */
+@utility gold-edge {
   position: relative;
-  isolation: isolate;
-  &::before {
+  &::after {
     content: '';
     position: absolute;
-    inset: 0.75rem 0 0;
-    z-index: -1;
-    @apply surface transition duration-150;
+    inset: 1rem auto 1rem 0;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--color-gold);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 350ms var(--ease);
   }
-  &:hover::before {
-    border-color: var(--color-accent);
+  &:hover {
+    border-color: var(--color-gold);
     box-shadow: var(--shadow-raised);
+  }
+  &:hover::after {
+    transform: scaleY(1);
   }
 }
 
-/* Every button: colours fade, and it dips slightly when pressed. */
+/* One number in the table. The card is drawn on the cells, because Safari does
+   not place anything behind a group of table rows. Its first row holds the line
+   number, which is two rows high. The third row is there while details are open. */
+@utility row-card {
+  &::before {
+    content: '';
+    display: block;
+    height: 0.75rem;
+  }
+  & > tr > * {
+    background-color: var(--color-panel);
+    border: 0 solid var(--color-line);
+    transition: border-color var(--panel);
+  }
+  & > tr:first-child > * {
+    border-top-width: 1px;
+  }
+  & > tr:first-child > :first-child {
+    border-left-width: 1px;
+    border-bottom-width: 1px;
+    border-radius: 1rem 0 0 1rem;
+  }
+  & > tr:first-child > :last-child {
+    border-right-width: 1px;
+    border-top-right-radius: 1rem;
+  }
+  & > tr:nth-child(2) > * {
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+    border-bottom-right-radius: 1rem;
+  }
+  & > tr:nth-child(3) > * {
+    border-width: 0 1px 1px;
+    border-radius: 0 0 1rem 1rem;
+  }
+  &:has(> tr:nth-child(3)) {
+    & > tr:first-child > :first-child {
+      border-bottom-width: 0;
+      border-bottom-left-radius: 0;
+    }
+    & > tr:nth-child(2) > * {
+      border-bottom-width: 0;
+      border-bottom-right-radius: 0;
+    }
+  }
+  & > tr:first-child > :first-child {
+    background-image: linear-gradient(var(--color-gold), var(--color-gold));
+    background-repeat: no-repeat;
+    background-position: 0 50%;
+    background-size: 3px 0;
+    transition:
+      background-size 350ms var(--ease),
+      border-color var(--panel);
+  }
+  &:hover > tr > * {
+    border-color: var(--color-gold);
+  }
+  &:hover > tr:first-child > :first-child {
+    background-size: 3px 64%;
+  }
+}
+
+/* Every button answers the pointer: it lifts, its icon tilts, and it dips when pressed. */
 @utility press {
-  @apply transition duration-150 motion-safe:active:not-disabled:scale-[0.98];
+  transition:
+    background-color var(--quick),
+    border-color var(--quick),
+    color var(--quick),
+    box-shadow var(--panel),
+    translate var(--panel) var(--ease),
+    scale var(--panel) var(--ease);
+  & svg {
+    transition: transform 300ms var(--ease);
+  }
+  &:active:not(:disabled) {
+    scale: 0.96;
+    transition-duration: 80ms;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      translate: 0 -2px;
+    }
+    &:hover:not(:disabled) svg {
+      transform: rotate(-8deg) scale(1.15);
+    }
+    &:active:not(:disabled) {
+      translate: 0 0;
+    }
+  }
+}
+
+/* A link whose line draws itself again under the pointer. */
+@utility text-link {
+  color: var(--color-main);
+  & > span:not(.sr-only) {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1.5px no-repeat;
+    padding-bottom: 2px;
+  }
+  &:hover > span:not(.sr-only) {
+    animation: draw-line 450ms var(--ease);
+  }
 }
 
 @layer base {
   body {
     @apply bg-page font-sans text-base text-ink antialiased;
+  }
+  html {
+    scroll-padding-top: 5.5rem;
   }
   button {
     @apply cursor-pointer;
@@ -109,15 +247,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::backdrop {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
 /* Chart bars keep their colours in high contrast mode, or they would disappear. */
 @media (forced-colors: active) {
   /* Icons follow the colour of the text beside them. */
@@ -128,4 +257,375 @@
     forced-color-adjust: none;
     background-color: CanvasText;
   }
+}
+
+/* The top bar stays in view, except where the screen is too small to spare the room. */
+.site-header {
+  position: relative;
+  view-transition-name: site-header;
+}
+@media (min-width: 40rem) and (min-height: 36rem) {
+  .site-header {
+    position: sticky;
+    top: 0;
+  }
+}
+.scroll-line {
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  background: var(--color-gold);
+  transform-origin: left;
+}
+.menu-line {
+  position: absolute;
+  inset: auto 0.75rem 0.3rem;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--color-gold);
+  /* Its own name lets it slide to the next menu item when the page changes. */
+  view-transition-name: menu-line;
+}
+.menu-history:hover .menu-icon {
+  animation: turn-back 600ms var(--ease);
+}
+.menu-checker:hover .menu-icon {
+  animation: look 600ms var(--ease);
+}
+.menu-accessibility:hover .menu-icon {
+  animation: wave 600ms var(--ease);
+}
+
+/* Pages change like slides. The new one comes from its side of the menu. */
+.page {
+  view-transition-name: page;
+  touch-action: pan-y pinch-zoom;
+}
+.page.is-grabbed {
+  cursor: grabbing;
+  user-select: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .page {
+    cursor: grab;
+  }
+  .page :is(.surface, table, ul, h1, h2, h3, p) {
+    cursor: auto;
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+::view-transition-group(page) {
+  animation: none;
+}
+::view-transition-group(menu-line) {
+  animation-duration: 450ms;
+  animation-timing-function: var(--ease);
+}
+::view-transition-old(page),
+::view-transition-new(page) {
+  height: auto;
+  animation-duration: 480ms;
+  animation-timing-function: var(--ease);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+[data-slide='next']::view-transition-old(page) {
+  animation-name: leave-left;
+}
+[data-slide='next']::view-transition-new(page) {
+  animation-name: enter-right;
+}
+[data-slide='back']::view-transition-old(page) {
+  animation-name: leave-right;
+}
+[data-slide='back']::view-transition-new(page) {
+  animation-name: enter-left;
+}
+
+/* The opening section. */
+.title-block {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  padding: 0 0.22em 0.04em;
+  color: var(--color-page);
+}
+.title-block::before {
+  content: '';
+  position: absolute;
+  inset: 0.04em 0 -0.02em;
+  z-index: -1;
+  border-radius: 0.14em;
+  background: var(--color-main);
+}
+.title-line {
+  stroke-dasharray: 1;
+  animation: draw-path 900ms 850ms var(--ease) backwards;
+}
+.hero-tile {
+  @apply rounded-xl border border-line bg-panel px-2 py-2.5 shadow-panel;
+  position: relative;
+  transition:
+    border-color var(--panel),
+    box-shadow var(--panel);
+  animation: float 5s calc(1.6s + var(--i) * 0.35s) ease-in-out infinite;
+}
+.hero-tile::after {
+  content: '';
+  position: absolute;
+  inset: auto 0.75rem 0;
+  height: 2px;
+  background: var(--color-gold);
+  transform: scaleX(0.25);
+  transition: transform 400ms var(--ease);
+}
+.hero-tile:hover {
+  border-color: var(--color-gold);
+  box-shadow: var(--shadow-raised);
+}
+.hero-tile:hover::after {
+  transform: scaleX(1);
+}
+:hover > .nudge-down,
+.nudge-down:hover {
+  animation: nudge-down 600ms var(--ease);
+}
+.gold-rule {
+  width: 4rem;
+  height: 3px;
+  margin-top: 0.75rem;
+  border-radius: 3px;
+  background: var(--color-gold);
+  transform-origin: left;
+  animation: grow-x 700ms 200ms var(--ease) backwards;
+}
+
+/* The main button. */
+.check-button {
+  position: relative;
+  overflow: hidden;
+  transition:
+    scale var(--panel) var(--ease),
+    background-color var(--quick),
+    box-shadow var(--panel);
+}
+.check-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 42%, rgb(197 166 106 / 0.55) 50%, transparent 58%);
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+.check-icon {
+  transition: transform 400ms var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .check-button:hover {
+    scale: 1.06;
+    box-shadow: var(--shadow-raised);
+  }
+  .check-button:hover::after {
+    animation: sheen 800ms var(--ease);
+  }
+  .check-button:hover .check-icon {
+    transform: rotate(90deg) scale(1.15);
+  }
+}
+.check-button:active {
+  scale: 0.95;
+  transition-duration: 80ms;
+}
+.scan-line {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 45%;
+  border-bottom: 2px solid var(--color-gold);
+  background: linear-gradient(transparent, rgb(197 166 106 / 0.28));
+  transform: translateY(-101%);
+  animation: scan 900ms ease-in-out;
+}
+.count-pop {
+  display: inline-block;
+  animation: pop 300ms var(--ease);
+}
+
+/* Results arrive one by one. */
+.surface.arriving {
+  animation: arrive var(--enter) var(--delay) var(--ease) backwards;
+}
+.row-card.arriving > tr > * {
+  animation: arrive var(--enter) var(--delay) var(--ease) backwards;
+}
+.arriving .status-icon {
+  animation: stamp 450ms calc(var(--delay) + 260ms) var(--ease) backwards;
+}
+.arriving .status-icon path {
+  stroke-dasharray: 24;
+  animation: draw-icon 450ms calc(var(--delay) + 380ms) ease-out backwards;
+}
+.wrong-mark {
+  background:
+    linear-gradient(var(--color-invalid), var(--color-invalid)) 0 100% / 100% 2px no-repeat,
+    var(--color-invalid-pale);
+}
+.arriving .wrong-mark {
+  animation: draw-line 500ms calc(var(--delay) + 420ms) var(--ease) backwards;
+}
+.draw path {
+  stroke-dasharray: 24;
+  animation: draw-icon 380ms ease-out backwards;
+}
+:hover > .draw-on-hover path,
+.group:hover .draw-on-hover path {
+  stroke-dasharray: 24;
+  animation: draw-icon 500ms ease-out;
+}
+/* The parts of a number spread out from where they were one word. */
+.part {
+  animation: spread 480ms calc(var(--i) * 55ms) var(--ease) backwards;
+}
+.is-delete:hover {
+  border-color: var(--color-invalid);
+  color: var(--color-invalid);
+}
+.dialog[open] {
+  animation: dialog-in 320ms var(--ease);
+}
+.dialog[open]::backdrop {
+  animation: fade-in 250ms ease-out;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes stamp {
+  from {
+    transform: scale(0.4) rotate(-20deg);
+  }
+}
+@keyframes draw-icon {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+@keyframes draw-path {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes draw-line {
+  from {
+    background-size:
+      0 2px,
+      auto;
+  }
+}
+@keyframes scan {
+  to {
+    transform: translateY(240%);
+  }
+}
+@keyframes sheen {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes pop {
+  from {
+    transform: translateY(-6px) scale(1.25);
+  }
+}
+@keyframes spread {
+  from {
+    opacity: 0;
+    transform: translateX(calc(2.5rem - var(--i) * 1rem)) scale(0.94);
+  }
+}
+@keyframes float {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes nudge-down {
+  40% {
+    transform: translateY(5px);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes turn-back {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes look {
+  40% {
+    transform: scale(1.3) rotate(12deg);
+  }
+}
+@keyframes wave {
+  30% {
+    transform: rotate(-14deg) translateY(-2px);
+  }
+  65% {
+    transform: rotate(14deg) translateY(-2px);
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.94);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes leave-left {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes leave-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes enter-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes enter-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+/* No movement: the device asks for less, or the user pressed "Pause motion". */
+[data-motion='off'] *,
+[data-motion='off'] ::before,
+[data-motion='off'] ::after,
+[data-motion='off'] ::backdrop {
+  animation: none !important;
+  transition: none !important;
+}
+[data-motion='off'] :is(.press, .check-button, .press svg, .check-icon) {
+  translate: none !important;
+  scale: none !important;
+  transform: none !important;
 }

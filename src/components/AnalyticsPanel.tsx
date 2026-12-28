@@ -5,13 +5,18 @@ import type { ReactNode } from 'react'
 import type { Analytics, Day } from '../history/analytics'
 import { percent } from '../history/analytics'
 import { formatCount, plural } from '../utils/format'
+import { CountUp } from './CountUp'
+import { Grow } from './Grow'
+import { Reveal } from './Reveal'
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="surface p-4 sm:p-6">
-      <h3 className="font-semibold">{title}</h3>
-      {children}
-    </section>
+    <Reveal>
+      <section className="surface gold-edge h-full p-4 sm:p-6">
+        <h3 className="font-semibold">{title}</h3>
+        {children}
+      </section>
+    </Reveal>
   )
 }
 
@@ -38,7 +43,11 @@ function Shares({ shares, total }: { shares: Share[]; total: number }) {
             </span>
           </p>
           <div className="mt-1.5 h-2.5 rounded-sm bg-line" aria-hidden>
-            <div className={`chart-fill h-full rounded-sm ${bar}`} style={{ width: `${(count / total) * 100}%` }} />
+            <Grow
+              from="left"
+              className={`chart-fill h-full rounded-sm ${bar}`}
+              style={{ width: `${(count / total) * 100}%` }}
+            />
           </div>
         </li>
       ))}
@@ -56,16 +65,21 @@ function Activity({ days }: { days: Day[] }) {
   if (highest === 0) return <p className="mt-3 text-[0.9375rem] text-quiet">No checks in the last 7 days.</p>
   return (
     <ol className="mt-4 grid grid-cols-7 gap-1 sm:gap-2 big-text:grid-cols-1">
-      {days.map(({ date, checked }) => (
+      {days.map(({ date, checked }, index) => (
         <li key={date.getTime()}>
           <span className="sr-only">
             {longDay(date)}: {plural(checked, 'identifier')}
           </span>
-          <div className="flex flex-col text-center text-[0.8125rem] big-text:flex-row-reverse big-text:justify-between" aria-hidden>
+          <div
+            className="flex flex-col text-center text-[0.8125rem] big-text:flex-row-reverse big-text:justify-between"
+            aria-hidden
+          >
             <div className="flex h-32 flex-col justify-end border-b border-accent big-text:h-auto big-text:border-0">
               <span className="font-medium tabular-nums">{compact(checked)}</span>
               {checked > 0 && (
-                <div
+                <Grow
+                  from="bottom"
+                  delay={index * 0.07}
                   className="chart-fill mx-auto mt-1 w-full max-w-9 rounded-t-sm bg-main big-text:hidden"
                   // The tallest bar leaves room for its number.
                   style={{ height: `max(3px, ${(checked / highest) * 78}%)` }}
@@ -88,7 +102,9 @@ export function AnalyticsPanel({ analytics }: { analytics: Analytics }) {
   return (
     <div className="mt-4 grid gap-4 md:grid-cols-2">
       <Card title="Identifiers checked">
-        <p className="mt-2 text-4xl font-semibold tracking-[-0.02em]">{formatCount(checked)}</p>
+        <p className="mt-2 text-4xl font-semibold tracking-[-0.02em]">
+          <CountUp value={checked} />
+        </p>
         <p className="mt-1 text-[0.9375rem] text-quiet">in {plural(checks, 'saved check')}, repeats included</p>
       </Card>
       <Card title="Last 7 days, identifiers per day">
@@ -98,8 +114,18 @@ export function AnalyticsPanel({ analytics }: { analytics: Analytics }) {
         <Shares
           total={checked}
           shares={[
-            { label: 'Format valid', count: valid, bar: 'bg-valid', icon: <CircleCheck size={16} className="text-valid" aria-hidden /> },
-            { label: 'Invalid format', count: invalid, bar: 'bg-invalid', icon: <CircleX size={16} className="text-invalid" aria-hidden /> },
+            {
+              label: 'Format valid',
+              count: valid,
+              bar: 'bg-valid',
+              icon: <CircleCheck size={16} className="text-valid" aria-hidden />,
+            },
+            {
+              label: 'Invalid format',
+              count: invalid,
+              bar: 'bg-invalid',
+              icon: <CircleX size={16} className="text-invalid" aria-hidden />,
+            },
           ]}
         />
       </Card>

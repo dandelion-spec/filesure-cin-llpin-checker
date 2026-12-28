@@ -103,14 +103,14 @@ export function HowItWorksContent() {
         </p>
         <ul>
           {SOURCES.map(([name, use, url]) => (
-            <li key={url} className="py-1.5">
+            <li key={url}>
               <a
                 href={url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-block rounded py-1 font-medium text-main underline underline-offset-4 transition-colors duration-150 hover:text-main-dark"
+                className="text-link inline-flex min-h-11 items-center rounded font-medium"
               >
-                {name}
+                <span>{name}</span>
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
               : {use}
@@ -135,7 +135,7 @@ interface HowItWorksProps {
 
 export function HowItWorks({ open, onToggle, buttonRef }: HowItWorksProps) {
   return (
-    <section id="how" className="surface mx-auto mt-8 max-w-[47.5rem] overflow-hidden">
+    <section id="how" className="surface mx-auto max-w-[47.5rem] overflow-hidden">
       <h2>
         <button
           type="button"
@@ -143,13 +143,13 @@ export function HowItWorks({ open, onToggle, buttonRef }: HowItWorksProps) {
           aria-expanded={open}
           aria-controls={open ? 'how-it-works' : undefined}
           onClick={onToggle}
-          className="flex min-h-16 w-full items-center justify-between gap-4 rounded-2xl px-4 text-left font-medium transition-colors duration-150 hover:bg-soft hover:text-main focus-visible:-outline-offset-2 sm:px-6"
+          className="flex min-h-16 w-full items-center justify-between gap-4 rounded-2xl px-4 text-left font-medium group transition-colors duration-150 hover:bg-soft hover:text-main focus-visible:-outline-offset-2 sm:px-6"
         >
           How this works
           <ChevronDown
             size={20}
             aria-hidden
-            className={`shrink-0 text-accent transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+            className={`shrink-0 text-accent transition-transform duration-300 ${open ? 'rotate-180' : ''}`}
           />
         </button>
       </h2>

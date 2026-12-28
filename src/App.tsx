@@ -1,3 +1,4 @@
+import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { AccessibilityView } from './components/AccessibilityView'
@@ -5,8 +6,11 @@ import { Announcer, type Announcement } from './components/Announcer'
 import { HistoryView } from './components/HistoryView'
 import { InputPanel } from './components/InputPanel'
 import { HowItWorks } from './components/HowItWorks'
-import { FormatGuide, Intro } from './components/Intro'
+import { FormatGuide } from './components/FormatGuide'
+import { Hero } from './components/Hero'
 import { Results } from './components/Results'
+import { Reveal } from './components/Reveal'
+import { ScrollStage } from './components/ScrollStage'
 import { SiteFooter, SiteHeader } from './components/SiteFrame'
 import { checkIdentifiers } from './engine/checkIdentifiers'
 import { splitLines } from './engine/inputProcessor'
@@ -14,6 +18,9 @@ import type { CheckReport } from './engine/types'
 import { EXAMPLE } from './example'
 import type { SavedCheck, SaveOutcome } from './history/historyStore'
 import { history } from './hooks/useHistory'
+import { isMotionOff, useMotionOff } from './hooks/motionSetting'
+import { usePointerLight } from './hooks/usePointerLight'
+import { useSwipe } from './hooks/useSwipe'
 import { useView, VIEW_LINKS, VIEW_NAMES } from './hooks/useView'
 import {
   ANNOUNCE,
@@ -36,6 +43,8 @@ interface Checked {
   text: string
   report: CheckReport
   origin: Origin
+  /** True for a new check, false for one that was opened from the history. */
+  fresh: boolean
 }
 
 function originNote(origin: Origin): ReactNode {
@@ -46,8 +55,8 @@ function originNote(origin: Origin): ReactNode {
   return (
     <>
       Saved in your{' '}
-      <a href={VIEW_LINKS.history} className="inline-block py-1 font-medium text-main underline underline-offset-4 hover:text-main-dark">
-        history
+      <a href={VIEW_LINKS.history} className="text-link inline-flex min-h-11 items-center font-medium">
+        <span>history</span>
       </a>
       , in this browser only.
     </>
@@ -56,6 +65,7 @@ function originNote(origin: Origin): ReactNode {
 
 export default function App() {
   const view = useView()
+  const motionOff = useMotionOff()
   const [text, setText] = useState('')
   const [checked, setChecked] = useState<Checked | null>(null)
   const [showEmptyError, setShowEmptyError] = useState(false)
@@ -71,16 +81,16 @@ export default function App() {
   const howRef = useRef<HTMLButtonElement>(null)
   const mainRef = useRef<HTMLElement>(null)
   const checkId = checked?.id
+  const isFresh = checked?.fresh ?? false
+  useSwipe(mainRef, view)
+  usePointerLight()
 
-  // On a small screen the results start below the fold, so bring them up.
+  // After a new check the page glides down to the results. The browser stops
+  // this by itself as soon as the user scrolls.
   useEffect(() => {
-    const section = resultsRef.current
-    if (checkId === undefined || !section) return
-    if (section.getBoundingClientRect().top > window.innerHeight * 0.6) {
-      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      section.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' })
-    }
-  }, [checkId])
+    if (checkId === undefined || !isFresh) return
+    resultsRef.current?.scrollIntoView({ behavior: isMotionOff() ? 'auto' : 'smooth', block: 'start' })
+  }, [checkId, isFresh])
 
   // A new view starts at its heading, so that a screen reader says where you are.
   // When something else should get the focus, it is put in focusNext first.
@@ -105,6 +115,13 @@ export default function App() {
     window.location.hash = VIEW_LINKS.checker
   }
 
+  /** From the opening section down to the box. */
+  function startChecking() {
+    const input = inputRef.current
+    input?.focus({ preventScroll: true })
+    input?.form?.scrollIntoView({ behavior: isMotionOff() ? 'auto' : 'smooth', block: 'center' })
+  }
+
   const announce = (message: string) => setAnnouncement(({ id }) => ({ id: id + 1, text: message }))
 
   /** Checks the text and returns the report, or null when there is nothing to check. */
@@ -117,7 +134,7 @@ export default function App() {
     // reader reads it together with the box.
     flushSync(() => {
       setShowEmptyError(isEmpty)
-      setChecked(isEmpty ? null : { id: nextCheckId.current++, text: value, report, origin: save() })
+      setChecked(isEmpty ? null : { id: nextCheckId.current++, text: value, report, origin: save(), fresh: true })
     })
     if (isEmpty) inputRef.current?.focus()
     return isEmpty ? null : report
@@ -172,85 +189,103 @@ export default function App() {
   function openSaved({ text: value, savedAt }: SavedCheck) {
     const report = checkIdentifiers(value, new Date(savedAt).getFullYear())
     replaceText(value, 'Your list was replaced by the saved check.')
-    setChecked({ id: nextCheckId.current++, text: value, report, origin: { openedFrom: savedAt } })
+    setChecked({ id: nextCheckId.current++, text: value, report, origin: { openedFrom: savedAt }, fresh: false })
     announce(announceOpened(formatDateTime(savedAt), report.summary))
     goToChecker(() => resultsRef.current)
   }
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader view={view} onSkip={() => mainRef.current?.focus()} />
-      <main
-        ref={mainRef}
-        tabIndex={-1}
-        className="mx-auto w-full max-w-[83rem] flex-1 px-4 pt-10 pb-14 outline-none sm:px-6 sm:pt-16 sm:pb-20"
-      >
-        {/* Hidden, not removed, so that open details are still open when you come back. */}
-        <div hidden={view !== 'checker'}>
-          <Intro />
-          <div className="mx-auto mt-7 max-w-[47.5rem] sm:mt-10">
-            <InputPanel
-              inputRef={inputRef}
-              text={text}
-              showEmptyError={showEmptyError}
-              pasteBlocked={pasteBlocked}
-              undoMessage={undo?.message ?? null}
-              onChange={changeText}
-              onCheck={() => {
-                const report = check(text)
-                if (report) announce(announceCheck(report.summary))
-              }}
-              onPaste={paste}
-              onExample={() => {
-                const replacedOwnText = replaceText(EXAMPLE, 'Your list was replaced by the example.')
-                const report = check(EXAMPLE)
-                if (report) announce(announceExample(report.summary, replacedOwnText))
-              }}
-              onClear={() => {
-                announce(announceClear(replaceText('', 'Your list was cleared.')))
-                setChecked(null)
-                inputRef.current?.focus()
-              }}
-              onUndo={() => {
-                if (!undo) return
-                announce(ANNOUNCE.undone)
-                setText(undo.text)
-                setUndo(null)
-                setChecked(null)
-                inputRef.current?.focus()
-              }}
-            />
+    <MotionConfig reducedMotion={motionOff ? 'always' : 'never'}>
+      <div className="flex min-h-dvh flex-col overflow-x-clip">
+        <SiteHeader view={view} onSkip={() => mainRef.current?.focus()} />
+        <main
+          ref={mainRef}
+          tabIndex={-1}
+            className="page w-full flex-1 px-4 pt-8 pb-14 outline-none sm:px-6 sm:pt-12 sm:pb-20"
+        >
+          <div className="mx-auto max-w-[80rem]">
+            {/* Hidden, not removed, so that open details are still open when you come back. */}
+            <div hidden={view !== 'checker'}>
+              <Hero onStart={startChecking} />
+              <div className="mx-auto mt-10 max-w-[47.5rem] sm:mt-12">
+                <ScrollStage>
+                  <InputPanel
+                    inputRef={inputRef}
+                    text={text}
+                    showEmptyError={showEmptyError}
+                    pasteBlocked={pasteBlocked}
+                    undoMessage={undo?.message ?? null}
+                    onChange={changeText}
+                    onCheck={() => {
+                      const report = check(text)
+                      if (report) announce(announceCheck(report.summary))
+                      return report !== null
+                    }}
+                    onPaste={paste}
+                    onExample={() => {
+                      const replacedOwnText = replaceText(EXAMPLE, 'Your list was replaced by the example.')
+                      const report = check(EXAMPLE)
+                      if (report) announce(announceExample(report.summary, replacedOwnText))
+                    }}
+                    onClear={() => {
+                      announce(announceClear(replaceText('', 'Your list was cleared.')))
+                      setChecked(null)
+                      inputRef.current?.focus()
+                    }}
+                    onUndo={() => {
+                      if (!undo) return
+                      announce(ANNOUNCE.undone)
+                      setText(undo.text)
+                      setUndo(null)
+                      setChecked(null)
+                      inputRef.current?.focus()
+                    }}
+                  />
+                </ScrollStage>
+              </div>
+
+              <AnimatePresence initial={false}>
+                {checked && (
+                  <motion.section
+                    key="results"
+                    ref={resultsRef}
+                    tabIndex={-1}
+                    aria-label="Results"
+                    className="mt-10 scroll-mt-24 rounded-2xl"
+                    exit={{ opacity: 0, y: 16, transition: { duration: motionOff ? 0 : 0.18 } }}
+                  >
+                    <Results
+                      key={checked.id}
+                      report={checked.report}
+                      outdated={checked.text !== text}
+                      announce={announce}
+                      note={originNote(checked.origin)}
+                      fresh={checked.fresh}
+                    />
+                  </motion.section>
+                )}
+              </AnimatePresence>
+              {!checked && <FormatGuide />}
+
+              <Reveal className="mt-8">
+                <HowItWorks open={howOpen} onToggle={() => setHowOpen(!howOpen)} buttonRef={howRef} />
+              </Reveal>
+            </div>
+
+            {view === 'history' && <HistoryView onOpen={openSaved} announce={announce} />}
+            {view === 'accessibility' && <AccessibilityView />}
           </div>
+        </main>
 
-          {checked ? (
-            <section ref={resultsRef} tabIndex={-1} aria-label="Results" className="mt-10 scroll-mt-4 rounded-2xl">
-              <Results
-                key={checked.id}
-                report={checked.report}
-                outdated={checked.text !== text}
-                announce={announce}
-                note={originNote(checked.origin)}
-              />
-            </section>
-          ) : (
-            <FormatGuide />
-          )}
+        <Announcer announcement={announcement} />
 
-          <HowItWorks open={howOpen} onToggle={() => setHowOpen(!howOpen)} buttonRef={howRef} />
-        </div>
-
-        {view === 'history' && <HistoryView onOpen={openSaved} announce={announce} />}
-        {view === 'accessibility' && <AccessibilityView />}
-      </main>
-
-      <Announcer announcement={announcement} />
-
-      <SiteFooter
-        onHowItWorks={() => {
-          setHowOpen(true)
-          goToChecker(() => howRef.current)
-        }}
-      />
-    </div>
+        <SiteFooter
+          onHowItWorks={() => {
+            setHowOpen(true)
+            goToChecker(() => howRef.current)
+          }}
+        />
+      </div>
+    </MotionConfig>
   )
 }
