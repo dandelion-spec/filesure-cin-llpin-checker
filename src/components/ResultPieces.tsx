@@ -1,37 +1,44 @@
 // Small pieces shared by the table and the phone cards, so both say the same.
 import { ChevronDown, CircleCheck, CircleX, Copy, TriangleAlert } from 'lucide-react'
 import type { CheckResult, Fact } from '../engine/types'
+import { factText } from '../utils/describeResult'
 
 export function Status({ valid }: { valid: boolean }) {
   const Icon = valid ? CircleCheck : CircleX
   return (
-    <div>
-      <span
-        className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-sm font-medium whitespace-nowrap ${
-          valid ? 'bg-valid-pale text-valid' : 'bg-invalid-pale text-invalid'
-        }`}
-      >
-        <Icon size={16} aria-hidden />
-        {valid ? 'Format valid' : 'Invalid format'}
-      </span>
-      {valid && <p className="mt-1 text-[13px] text-quiet">Not checked against MCA records</p>}
-    </div>
+    <span
+      className={`inline-flex items-baseline gap-1.5 rounded-md px-2 py-0.5 text-sm font-medium whitespace-nowrap ${
+        valid ? 'bg-valid-pale text-valid' : 'bg-invalid-pale text-invalid'
+      }`}
+    >
+      <Icon size={16} className="self-center" aria-hidden />
+      {valid ? 'Format valid' : 'Invalid format'}
+    </span>
   )
 }
 
-export function FactText({ fact }: { fact: Fact }) {
-  return <span className={fact.status === 'known' ? '' : 'text-quiet'}>{fact.text}</span>
+const FACT_COLOURS: Record<Fact['status'], string> = {
+  known: '',
+  unconfirmed: '',
+  faulty: 'text-invalid',
+  'not-contained': 'text-quiet',
+  'not-applicable': 'text-quiet',
+  unreadable: 'text-quiet',
 }
 
-export const hasMessages = (r: CheckResult) =>
-  r.errors.length > 0 || r.notes.length > 0 || r.duplicateOf !== null
+export function FactText({ fact }: { fact: Fact }) {
+  return <span className={FACT_COLOURS[fact.status]}>{factText(fact)}</span>
+}
 
-/** The main error, a pointer to any note, and the duplicate mark. */
+/**
+ * The line under every number. A valid number gets the MCA reminder, an
+ * invalid one gets its main error. Notes and duplicates follow.
+ */
 export function Messages({ result }: { result: CheckResult }) {
   const [main, ...others] = result.errors
   return (
-    <div className="space-y-1 text-sm">
-      {main && (
+    <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+      {main ? (
         <p className="text-invalid">
           {main.message}
           {others.length > 0 && (
@@ -41,11 +48,13 @@ export function Messages({ result }: { result: CheckResult }) {
             </span>
           )}
         </p>
+      ) : (
+        <p className="text-quiet">Not checked against MCA records</p>
       )}
       {result.notes.length > 0 && (
         <p className="flex items-center gap-1.5 text-note">
-          <TriangleAlert size={16} className="shrink-0" aria-hidden />
-          Unusual, please double-check. See the details.
+          <TriangleAlert size={14} className="shrink-0" aria-hidden />
+          Unusual, please double-check
         </p>
       )}
       {result.duplicateOf !== null && (
@@ -73,7 +82,7 @@ export function DetailsToggle({ result, open, onToggle }: ToggleProps) {
       aria-expanded={open}
       aria-controls={open ? detailsId(result.lineNumber) : undefined}
       onClick={() => onToggle(result.lineNumber)}
-      className="inline-flex min-h-11 items-center gap-1 rounded-md text-sm font-medium whitespace-nowrap text-main transition-colors duration-150 hover:text-main-dark lg:min-h-8"
+      className="inline-flex min-h-11 items-center gap-1 rounded-md text-sm font-medium whitespace-nowrap text-main transition-colors duration-150 hover:text-main-dark min-[1200px]:min-h-6"
     >
       {open ? 'Hide details' : 'View details'}
       <span className="sr-only"> for line {result.lineNumber}</span>

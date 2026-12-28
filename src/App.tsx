@@ -50,7 +50,7 @@ export default function App() {
   }
 
   return (
-    <main className="mx-auto max-w-[1248px] px-4 py-8 sm:px-6 lg:py-16">
+    <main className="mx-auto max-w-[1328px] px-4 py-8 sm:px-6 lg:py-12">
       <div className="grid gap-6 lg:grid-cols-[5fr_7fr] lg:gap-12">
         <Intro />
         <InputPanel
@@ -89,7 +89,7 @@ export default function App() {
       </p>
 
       {checked && (
-        <section ref={resultsRef} aria-label="Results" className="mt-8 scroll-mt-4 lg:mt-12">
+        <section ref={resultsRef} aria-label="Results" className="mt-8 scroll-mt-4">
           <Results key={checked.id} report={checked.report} outdated={checked.text !== text} />
         </section>
       )}

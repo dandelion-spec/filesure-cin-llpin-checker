@@ -1,42 +1,46 @@
 import { factColumns } from '../utils/describeResult'
 import { NumberText } from './NumberText'
 import { ResultDetails } from './ResultDetails'
-import { DetailsToggle, FactText, hasMessages, Messages, Status } from './ResultPieces'
+import { DetailsToggle, FactText, Messages, Status } from './ResultPieces'
 import type { ResultsProps } from './ResultsTable'
 
 /** Phone and tablet view: the same content as the table, one card per number. */
 export function ResultCards({ results, openLines, onToggle }: ResultsProps) {
   return (
-    <ul className="space-y-4">
+    <ul className="space-y-3">
       {results.map((result) => {
         const open = openLines.has(result.lineNumber)
         return (
-          <li key={result.lineNumber} className="rounded-xl border border-line bg-white p-4 pb-2">
-            <div className="space-y-3">
-              <div>
-                <p className="text-[13px] text-quiet">Line {result.lineNumber}</p>
-                <NumberText result={result} />
-              </div>
+          <li key={result.lineNumber} className="surface px-4 pt-4 pb-1 sm:px-6">
+            <div className="flex items-center justify-between gap-4">
+              <span className="text-sm text-quiet">Line {result.lineNumber}</span>
               <Status valid={result.valid} />
-              {hasMessages(result) && <Messages result={result} />}
-              {result.kind !== 'unknown' && (
-                <dl className="grid grid-cols-[8rem_minmax(0,1fr)] gap-x-2 gap-y-1.5 text-[15px] md:grid-cols-[8rem_minmax(0,1fr)_8rem_minmax(0,1fr)]">
-                  {factColumns(result).map(({ label, fact }) => (
-                    <div key={label} className="contents">
-                      <dt className="text-quiet">{label}</dt>
-                      <dd>
-                        <FactText fact={fact} />
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
             </div>
+            <p className="mt-2 mb-1">
+              <NumberText result={result} />
+            </p>
+            <Messages result={result} />
+            {result.kind !== 'unknown' && (
+              <dl className="mt-3 space-y-1.5 border-t border-line pt-3 text-[15px] md:grid md:grid-cols-[1fr_1.2fr_1.8fr_0.9fr_1.9fr] md:gap-4 md:space-y-0">
+                {factColumns(result).map(({ label, fact, span }) => (
+                  <div
+                    key={label}
+                    style={{ gridColumn: `span ${span}` }}
+                    className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-3 md:block"
+                  >
+                    <dt className="text-quiet md:text-[13px]">{label}</dt>
+                    <dd>
+                      <FactText fact={fact} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
             <div className="mt-2">
               <DetailsToggle result={result} open={open} onToggle={onToggle} />
             </div>
             {open && (
-              <div className="mt-2 border-t border-line pt-4 pb-3">
+              <div className="-mx-2 mt-1 mb-2 sm:-mx-4 sm:mb-3">
                 <ResultDetails result={result} />
               </div>
             )}

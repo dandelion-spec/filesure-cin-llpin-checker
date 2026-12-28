@@ -1,7 +1,7 @@
 import { COMPANY_TYPES } from '../data/companyTypes'
 import { STATE_CODES } from '../data/stateCodes'
 import { describe, explainWrong, isDigit, isLetter, toCharacters, wrongPositions } from './characters'
-import { known, unconfirmed, unreadable } from './facts'
+import { faulty, known, unconfirmed, unreadable } from './facts'
 import type { Check, CheckError, CinPart, CinPartKey, ErrorCode, Fact } from './types'
 
 export const CIN_LENGTH = 21
@@ -51,7 +51,11 @@ function readYear(text: string, currentYear: number): Reading {
   const wrong = wrongPositions(text, 9, 'digit')
   if (wrong.length > 0) return fail('BAD_YEAR', explainWrong(text, 9, 'digit', 'year'), wrong)
   if (Number(text) > currentYear) {
-    return fail('BAD_YEAR', `The year ${text} is in the future (positions 9 to 12).`, [9, 10, 11, 12])
+    // The year is readable, so show it next to the error instead of hiding it.
+    return {
+      ...fail('BAD_YEAR', `The year ${text} is in the future (positions 9 to 12).`, [9, 10, 11, 12]),
+      fact: faulty(text),
+    }
   }
   return { fact: known(text) }
 }

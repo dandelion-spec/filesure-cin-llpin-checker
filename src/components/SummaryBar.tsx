@@ -13,8 +13,8 @@ export function SummaryBar({ summary }: { summary: Summary }) {
   const { checked, valid, invalid, duplicates, notChecked } = summary
   return (
     <div>
-      <h2 className="flex flex-wrap items-center gap-x-6 gap-y-2 text-lg font-semibold">
-        <span>{formatCount(checked)} checked</span>
+      <h2 className="flex flex-wrap items-center gap-x-5 gap-y-1 text-base font-medium sm:gap-x-6">
+        <span className="text-lg font-semibold">{formatCount(checked)} checked</span>
         <span className="inline-flex items-center gap-1.5 text-valid">
           <CircleCheck size={18} aria-hidden /> {formatCount(valid)} valid
         </span>

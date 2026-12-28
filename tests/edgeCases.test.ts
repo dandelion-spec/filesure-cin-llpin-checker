@@ -115,6 +115,33 @@ describe('CIN details', () => {
   })
 })
 
+describe('one faulty part does not hide the others', () => {
+  it('shows a future year together with its error', () => {
+    const r = check('L17110MH2073PLC019786')
+    expect(r.valid).toBe(false)
+    expect(r.errors.map((e) => e.code)).toEqual(['BAD_YEAR'])
+    expect(r.facts.year).toEqual({ status: 'faulty', text: '2073' })
+    expect(r.parts.find((p) => p.key === 'year')).toMatchObject({ text: '2073', valid: false })
+    expect(r.facts.listing.text).toBe('Listed')
+    expect(r.facts.state.text).toBe('Maharashtra')
+    expect(r.facts.companyType.text).toBe('Public limited company')
+  })
+  it('still does not guess a year with a letter in it', () => {
+    expect(check('L17110MH19X3PLC019786').facts.year.status).toBe('unreadable')
+  })
+  it.each([
+    ['X17110MH1973PLC019786', 'listing'],
+    ['L1711OMH1973PLC019786', null],
+    ['L17110XX1973PLC019786', 'state'],
+    ['L17110MH1973ABC019786', 'companyType'],
+    ['L17110MH1973PLC01978X', null],
+  ])('%s keeps every answer except %s', (line, faulty) => {
+    const { facts } = check(line)
+    const missing = Object.entries(facts).filter(([, f]) => f.status !== 'known').map(([key]) => key)
+    expect(missing).toEqual(faulty ? [faulty] : [])
+  })
+})
+
 describe('notes do not make a number invalid', () => {
   it.each([
     ['L17110MH1973PTC019786', 'private'],

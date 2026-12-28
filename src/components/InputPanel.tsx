@@ -32,7 +32,7 @@ export function InputPanel(props: InputPanelProps) {
         event.preventDefault()
         props.onCheck()
       }}
-      className="rounded-xl border border-line bg-white p-4 shadow-[0_1px_2px_rgb(24_32_51/0.04),0_8px_24px_rgb(24_32_51/0.05)] sm:p-6"
+      className="surface p-4 sm:p-6"
     >
       <div className="mb-2 flex items-baseline justify-between gap-4">
         <label htmlFor="numbers" className="font-medium">

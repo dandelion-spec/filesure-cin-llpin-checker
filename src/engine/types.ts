@@ -22,11 +22,13 @@ export interface CheckError {
 
 /**
  * One answer the user came for, such as the state.
+ * "faulty" means we can read it but it cannot be right, such as a future year.
  * "unreadable" means the number is faulty here, so we do not guess.
  */
 export type Fact =
   | { status: 'known'; text: string }
   | { status: 'unconfirmed'; text: string }
+  | { status: 'faulty'; text: string }
   | { status: 'not-contained'; text: string }
   | { status: 'not-applicable'; text: string }
   | { status: 'unreadable'; text: string }

@@ -12,18 +12,20 @@ export interface FactColumn {
 /**
  * The five answers in table order. Neighbours that say the same thing, such
  * as "Not contained in an LLPIN" for state and year, share one wide cell.
+ * In a CIN that was split into parts, each unknown answer keeps its own cell.
  */
-export function factColumns({ facts }: CheckResult): FactColumn[] {
+export function factColumns({ facts, parts }: CheckResult): FactColumn[] {
   const columns: FactColumn[] = []
   for (const [label, fact] of [
-    ['Company or LLP', facts.entity],
+    ['Entity', facts.entity],
     ['Listing', facts.listing],
     ['State', facts.state],
     ['Year', facts.year],
     ['Company type', facts.companyType],
   ] as const) {
     const previous = columns.at(-1)
-    if (previous && previous.fact.text === fact.text) {
+    const canShare = fact.status !== 'unreadable' || parts.length === 0
+    if (previous && canShare && previous.fact.text === fact.text) {
       previous.span += 1
       previous.label += `, ${label.toLowerCase()}`
     } else {
@@ -32,6 +34,9 @@ export function factColumns({ facts }: CheckResult): FactColumn[] {
   }
   return columns
 }
+
+/** Short enough for a narrow column. The error message explains the rest. */
+export const factText = (fact: Fact) => (fact.status === 'unreadable' ? 'Not known' : fact.text)
 
 export interface ChecklistItem {
   label: string

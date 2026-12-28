@@ -37,6 +37,13 @@ describe('always visible, in the table and in the cards', () => {
       expect(view).not.toContain('ABC is not a company type')
     }
   })
+  it('shows a future year next to its error', () => {
+    for (const view of views('L17110MH2073PLC019786')) {
+      expect(view.match(/ 2073 /g)).toHaveLength(3) // in the number, as the year, in the error
+      expect(view).toContain('The year 2073 is in the future')
+      expect(view).toContain('Maharashtra')
+    }
+  })
   it('marks a duplicate and an unusual number', () => {
     for (const view of views('L17110MH1973PTC019786\nL17110MH1973PTC019786')) {
       expect(view).toContain('Same as line 1')
@@ -72,6 +79,12 @@ describe('helpers', () => {
     for (const line of ['L17110MH1973PLC019786', 'AAA-1234', 'L17110', 'AAA-12B4', 'HELLO', 'X17110XX2073ABC019786']) {
       expect(factColumns(one(line)).reduce((sum, c) => sum + c.span, 0), line).toBe(5)
     }
+  })
+  it('shares a cell only when the whole answer is missing', () => {
+    const spans = (line: string) => factColumns(one(line)).map((c) => c.span)
+    expect(spans('AAA-1234')).toEqual([1, 1, 2, 1])
+    expect(spans('L17110MH1973PLC01978')).toEqual([1, 4])
+    expect(spans('X17110XX1973ABC019786')).toEqual([1, 1, 1, 1, 1])
   })
   it('does not say codes were checked when the length is wrong', () => {
     expect(checklist(one('L17110')).map((i) => i.outcome)).toEqual(['failed', 'skipped', 'skipped'])

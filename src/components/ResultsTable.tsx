@@ -2,7 +2,7 @@ import type { CheckResult } from '../engine/types'
 import { factColumns } from '../utils/describeResult'
 import { NumberText } from './NumberText'
 import { ResultDetails } from './ResultDetails'
-import { DetailsToggle, FactText, hasMessages, Messages, Status } from './ResultPieces'
+import { DetailsToggle, FactText, Messages, Status } from './ResultPieces'
 
 export interface ResultsProps {
   results: CheckResult[]
@@ -10,29 +10,33 @@ export interface ResultsProps {
   onToggle: (lineNumber: number) => void
 }
 
+// Widths fit the longest usual answer, so that a row stays on one line.
 const COLUMNS: [label: string, width: string][] = [
-  ['Line', 'w-[5%]'],
-  ['Number', 'w-[18.5%]'],
-  ['Result', 'w-[18%]'],
-  ['Company or LLP', 'w-[8.5%]'],
-  ['Listing', 'w-[8%]'],
-  ['State', 'w-[12.5%]'],
-  ['Year', 'w-[7%]'],
-  ['Company type', 'w-[12%]'],
+  ['Line', 'w-[64px]'],
+  ['Number', 'w-[218px]'],
+  ['Result', 'w-[144px]'],
+  ['Entity', 'w-[80px]'],
+  ['Listing', 'w-[122px]'],
+  ['State', 'w-auto'],
+  ['Year', 'w-[90px]'],
+  ['Company type', 'w-[186px]'],
 ]
 
-/** Laptop view. Each number is a group of rows: answers, messages, details. */
+/**
+ * Laptop view. Each number is a group of rows: the answers, one line that
+ * explains the result, and the details when they are open.
+ */
 export function ResultsTable({ results, openLines, onToggle }: ResultsProps) {
   return (
-    <table className="w-full table-fixed rounded-xl border border-line bg-white text-left text-[15px] [border-collapse:separate] [border-spacing:0]">
-      <thead>
-        <tr className="align-bottom text-[13px] text-quiet">
+    <table className="w-full table-fixed text-left text-[15px]">
+      <thead className="border-y border-line bg-page text-[13px] text-quiet">
+        <tr>
           {COLUMNS.map(([label, width]) => (
-            <th key={label} scope="col" className={`${width} py-3 pr-3 font-medium first:pl-6`}>
+            <th key={label} scope="col" className={`${width} py-2.5 pr-4 font-medium first:pl-6`}>
               {label}
             </th>
           ))}
-          <th scope="col" className="w-[10.5%] py-3 pr-6">
+          <th scope="col" className="w-[124px]">
             <span className="sr-only">Details</span>
           </th>
         </tr>
@@ -40,8 +44,8 @@ export function ResultsTable({ results, openLines, onToggle }: ResultsProps) {
       {results.map((result) => {
         const open = openLines.has(result.lineNumber)
         return (
-          <tbody key={result.lineNumber}>
-            <tr className="align-top *:border-t *:border-line *:pt-4 *:pr-3 *:pb-3">
+          <tbody key={result.lineNumber} className="border-t border-line first-of-type:border-t-0">
+            <tr className="*:pt-4 *:pr-4 *:align-baseline">
               <td className="pl-6 text-quiet tabular-nums">{result.lineNumber}</td>
               <th scope="row" className="font-normal">
                 <NumberText result={result} />
@@ -54,22 +58,19 @@ export function ResultsTable({ results, openLines, onToggle }: ResultsProps) {
                   <FactText fact={fact} />
                 </td>
               ))}
-              <td className="!pt-2.5 !pr-6 text-right">
+              <td className="!pr-6 text-right">
                 <DetailsToggle result={result} open={open} onToggle={onToggle} />
               </td>
             </tr>
-            {hasMessages(result) && (
-              <tr>
-                <td />
-                <td colSpan={8} className="pr-6 pb-4">
-                  <Messages result={result} />
-                </td>
-              </tr>
-            )}
+            <tr>
+              <td />
+              <td colSpan={8} className="pt-1 pr-6 pb-4">
+                <Messages result={result} />
+              </td>
+            </tr>
             {open && (
               <tr>
-                <td />
-                <td colSpan={8} className="pr-6 pt-2 pb-8">
+                <td colSpan={9} className="px-6 pb-6">
                   <ResultDetails result={result} />
                 </td>
               </tr>

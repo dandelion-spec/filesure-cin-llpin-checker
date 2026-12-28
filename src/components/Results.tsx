@@ -19,7 +19,6 @@ export function Results({ report, outdated }: ResultsSectionProps) {
   const [openLines, setOpenLines] = useState<ReadonlySet<number>>(new Set())
   // Narrower than this, a 21-character CIN would break across two lines.
   const isWide = useMediaQuery('(min-width: 1200px)')
-  const View = isWide ? ResultsTable : ResultCards
 
   const { results, summary } = report
   const remaining = results.length - shown
@@ -32,15 +31,31 @@ export function Results({ report, outdated }: ResultsSectionProps) {
     })
   }
 
-  return (
-    <div className="animate-reveal space-y-4">
+  const rows = { results: results.slice(0, shown), openLines, onToggle: toggle }
+  const heading = (
+    <div className="space-y-3">
       <SummaryBar summary={summary} />
       {outdated && (
         <p className="rounded-lg bg-note-pale px-3 py-2 text-sm text-note">
           You changed the list after this check. Press “Check numbers” to update the results.
         </p>
       )}
-      <View results={results.slice(0, shown)} openLines={openLines} onToggle={toggle} />
+    </div>
+  )
+
+  return (
+    <div className="animate-reveal space-y-4">
+      {isWide ? (
+        <div className="surface overflow-hidden">
+          <div className="px-6 py-5">{heading}</div>
+          <ResultsTable {...rows} />
+        </div>
+      ) : (
+        <>
+          {heading}
+          <ResultCards {...rows} />
+        </>
+      )}
       {remaining > 0 && (
         <div className="flex flex-wrap items-center gap-4">
           <button
