@@ -116,7 +116,8 @@ describe('theme', () => {
   }
 
   it.each([
-    ['ink', 'page'], ['ink', 'soft'], ['quiet', 'page'], ['placeholder', 'panel'],
+    ['ink', 'page'], ['ink', 'soft'], ['quiet', 'panel'], ['quiet', 'soft'], ['main', 'panel'], ['note', 'page'],
+    ['valid', 'page'], ['invalid', 'page'], ['quiet', 'page'], ['placeholder', 'field'],
     ['main', 'page'], ['main', 'soft'], ['main', 'main-pale'], ['on-main', 'main'],
     ['valid', 'valid-pale'], ['valid', 'soft'], ['invalid', 'invalid-pale'], ['invalid', 'soft'],
     ['note', 'note-pale'], ['note', 'soft'],
@@ -125,9 +126,12 @@ describe('theme', () => {
   })
 
   it('draws borders and the focus ring with at least 3 to 1', () => {
-    for (const line of ['accent', 'control']) {
-      expect(contrast(line, 'page')).toBeGreaterThanOrEqual(3)
-      expect(contrast(line, 'soft')).toBeGreaterThanOrEqual(3)
+    for (const background of ['page', 'soft', 'panel', 'field']) {
+      expect(contrast('main', background)).toBeGreaterThanOrEqual(3)
+    }
+    // Sage borders are only used on the warm white cards and the text box.
+    for (const background of ['panel', 'field']) {
+      expect(contrast('control', background)).toBeGreaterThanOrEqual(3)
     }
   })
 

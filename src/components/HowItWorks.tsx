@@ -121,6 +121,7 @@ export function HowItWorksContent() {
 
       <p className="border-t border-line pt-4 text-sm text-quiet">
         The numbers you paste are checked in your browser. They are not sent anywhere.
+        Recent checks are saved in this browser only, and you can delete them on the History page.
       </p>
     </div>
   )

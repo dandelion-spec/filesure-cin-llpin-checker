@@ -90,7 +90,7 @@ export function ResultDetails({ result, heading }: { result: CheckResult; headin
         id={detailsId(result.lineNumber)}
         role="group"
         aria-label={`Details for line ${result.lineNumber}`}
-        className="tint rounded-xl p-4 md:p-6"
+        className="rounded-xl bg-soft p-4 md:p-6"
       >
         <Breakdown result={result} />
         {errors.length > 0 && (

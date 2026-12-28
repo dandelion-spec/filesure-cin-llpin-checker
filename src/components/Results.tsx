@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { CheckReport } from '../engine/types'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { announceShown } from '../utils/announcements'
@@ -17,9 +17,11 @@ interface ResultsSectionProps {
   outdated: boolean
   /** Speaks a sentence to screen reader users. */
   announce: (message: string) => void
+  /** A line above the results, such as when a saved check was made. */
+  note: ReactNode
 }
 
-export function Results({ report, outdated, announce }: ResultsSectionProps) {
+export function Results({ report, outdated, announce, note }: ResultsSectionProps) {
   const [shown, setShown] = useState(PAGE_SIZE)
   const [openLines, setOpenLines] = useState<ReadonlySet<number>>(new Set())
   // Narrower than this (1200 px), a 21-character CIN would break across two
@@ -59,9 +61,10 @@ export function Results({ report, outdated, announce }: ResultsSectionProps) {
         <SummaryBar summary={summary} />
         <ResultActions report={report} announce={announce} />
       </div>
+      <p className="text-sm text-quiet">{note}</p>
       {outdated && (
         <p className="rounded-xl bg-note-pale px-3 py-2 text-sm text-note">
-          You changed the list after this check. Press “Check numbers” to update the results.
+          You changed the list after this check. Press “Check identifiers” to update the results.
         </p>
       )}
     </div>

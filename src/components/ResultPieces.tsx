@@ -1,7 +1,9 @@
 // Small pieces shared by the table and the phone cards, so both say the same.
 import { ChevronDown, CircleCheck, CircleX, Copy, TriangleAlert } from 'lucide-react'
 import type { CheckResult, Fact } from '../engine/types'
+import { trimLine } from '../engine/inputProcessor'
 import { factText } from '../utils/describeResult'
+import { shorten } from '../utils/format'
 
 export function Status({ valid }: { valid: boolean }) {
   const Icon = valid ? CircleCheck : CircleX
@@ -36,6 +38,7 @@ export function FactText({ fact }: { fact: Fact }) {
  */
 export function Messages({ result }: { result: CheckResult }) {
   const [main, ...others] = result.errors
+  const typed = trimLine(result.original)
   return (
     <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
       {main ? (
@@ -50,6 +53,11 @@ export function Messages({ result }: { result: CheckResult }) {
         </p>
       ) : (
         <p className="text-quiet">Not checked against MCA records</p>
+      )}
+      {typed !== result.display && (
+        <p className="text-quiet">
+          Typed as <span className="font-mono break-all">{shorten(typed, 42)}</span>
+        </p>
       )}
       {result.notes.length > 0 && (
         <p className="flex items-center gap-1.5 text-note">

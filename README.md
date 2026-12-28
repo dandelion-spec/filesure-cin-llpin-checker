@@ -3,8 +3,9 @@
 Checks the format of Indian company (CIN) and LLP (LLPIN) numbers and explains what each part means.
 It does not look anything up in MCA records.
 
-Paste numbers one per line, press "Check numbers", then download the results as a CSV file or copy them as text.
-Everything runs in the browser. The page has not been published yet.
+Paste numbers one per line, press "Check identifiers", then download the results as a CSV file or copy them as text.
+Your last 50 checks are kept on the History page, in the browser's local storage only, with a few simple charts.
+The example list is not saved. Everything runs in the browser. The page has not been published yet.
 
 ## Run it
 
