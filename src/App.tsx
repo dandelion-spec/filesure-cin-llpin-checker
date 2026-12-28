@@ -1,71 +1,98 @@
-// TEMPORARY test screen for Phase 1. It only shows what the engine returns.
-// Phase 2 replaces this file with the real page.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { InputPanel } from './components/InputPanel'
+import { Intro } from './components/Intro'
+import { Results } from './components/Results'
+import { summaryText } from './components/SummaryBar'
 import { checkIdentifiers } from './engine/checkIdentifiers'
+import type { CheckReport } from './engine/types'
+import { EXAMPLE } from './example'
 
-const SAMPLE = `L17110MH1973PLC019786
-U78100UW2026PTC257434
-aaa1234
-L1711OMH1973PLC019786
-X17110XX1973ABC019786
-L17110MH1973PLC01978
-L17110MH1973FLC019786
-AAA-12B4
-HELLO
-AAA-1234`
+/** One finished check, with the text it was made from. */
+interface Checked {
+  id: number
+  text: string
+  report: CheckReport
+}
 
 export default function App() {
-  const [text, setText] = useState(SAMPLE)
-  const { results, summary } = checkIdentifiers(text, new Date().getFullYear())
+  const [text, setText] = useState('')
+  const [checked, setChecked] = useState<Checked | null>(null)
+  const [showEmptyError, setShowEmptyError] = useState(false)
+  const [undo, setUndo] = useState<{ text: string; message: string } | null>(null)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+  const resultsRef = useRef<HTMLElement>(null)
+  const checkId = checked?.id
+
+  // On a small screen the results start below the fold, so bring them up.
+  useEffect(() => {
+    const section = resultsRef.current
+    if (checkId === undefined || !section) return
+    if (section.getBoundingClientRect().top > window.innerHeight * 0.6) {
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      section.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' })
+    }
+  }, [checkId])
+
+  function check(value: string) {
+    const report = checkIdentifiers(value, new Date().getFullYear())
+    const isEmpty = report.results.length === 0
+    setShowEmptyError(isEmpty)
+    setChecked(isEmpty ? null : { id: (checkId ?? 0) + 1, text: value, report })
+    if (isEmpty) inputRef.current?.focus()
+  }
+
+  /** Replaces the box, and offers "Undo" if the user's own text was in it. */
+  function replaceText(value: string, message: string) {
+    const isOwnText = text.trim() !== '' && text !== EXAMPLE
+    setUndo(isOwnText ? { text, message } : null)
+    setText(value)
+    setShowEmptyError(false)
+  }
 
   return (
-    <main className="mx-auto max-w-3xl p-4 text-[#182033]">
-      <h1 className="text-2xl font-semibold">Phase 1: engine test screen</h1>
-      <p className="mt-2">
-        A plain, temporary screen to try the rules. The designed page comes in Phase 2. Change the
-        text and the results update as you type.
+    <main className="mx-auto max-w-[1248px] px-4 py-8 sm:px-6 lg:py-16">
+      <div className="grid gap-6 lg:grid-cols-[5fr_7fr] lg:gap-12">
+        <Intro />
+        <InputPanel
+          inputRef={inputRef}
+          text={text}
+          showEmptyError={showEmptyError}
+          undoMessage={undo?.message ?? null}
+          onChange={(value) => {
+            setText(value)
+            setShowEmptyError(false)
+            setUndo(null)
+          }}
+          onCheck={() => check(text)}
+          onExample={() => {
+            replaceText(EXAMPLE, 'Your list was replaced by the example.')
+            check(EXAMPLE)
+          }}
+          onClear={() => {
+            replaceText('', 'Your list was cleared.')
+            setChecked(null)
+            inputRef.current?.focus()
+          }}
+          onUndo={() => {
+            if (!undo) return
+            setText(undo.text)
+            setUndo(null)
+            setChecked(null)
+            inputRef.current?.focus()
+          }}
+        />
+      </div>
+
+      {/* Always on the page, so screen readers notice when the text changes. */}
+      <p role="status" className="sr-only">
+        {checked ? summaryText(checked.report.summary) : ''}
       </p>
-      <label htmlFor="numbers" className="mt-4 block font-medium">
-        One CIN or LLPIN per line
-      </label>
-      <textarea
-        id="numbers"
-        rows={11}
-        spellCheck={false}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        className="mt-1 w-full rounded border border-gray-400 bg-white p-3 font-mono text-base"
-      />
-      <p className="my-4 font-medium" role="status">
-        {summary.checked} checked, {summary.valid} valid, {summary.invalid} invalid,{' '}
-        {summary.duplicates} duplicate{summary.duplicates === 1 ? '' : 's'}
-        {summary.notChecked > 0 && `, ${summary.notChecked} not checked (limit reached)`}
-      </p>
-      <ol>
-        {results.slice(0, 50).map((r) => (
-          <li key={r.lineNumber} className="border-t border-gray-300 py-3">
-            <p className="font-mono break-all">
-              Line {r.lineNumber}: {r.display.slice(0, 60)}
-            </p>
-            <p className={r.valid ? 'font-medium text-[#15803D]' : 'font-medium text-[#B91C1C]'}>
-              {r.valid ? 'Format valid. Not checked against MCA records.' : 'Invalid format'}
-              {r.duplicateOf !== null && ` Same as line ${r.duplicateOf}.`}
-            </p>
-            {r.errors.map((e) => (
-              <p key={e.code + e.message}>{e.message}</p>
-            ))}
-            {r.kind !== 'unknown' && (
-              <p className="text-[#4B5563]">
-                {r.facts.entity.text} | Listing: {r.facts.listing.text} | State: {r.facts.state.text} |
-                Year: {r.facts.year.text} | Type: {r.facts.companyType.text}
-              </p>
-            )}
-            {[...r.notes, ...r.changes].map((n) => (
-              <p key={n} className="text-[#92400E]">{n}</p>
-            ))}
-          </li>
-        ))}
-      </ol>
+
+      {checked && (
+        <section ref={resultsRef} aria-label="Results" className="mt-8 scroll-mt-4 lg:mt-12">
+          <Results key={checked.id} report={checked.report} outdated={checked.text !== text} />
+        </section>
+      )}
     </main>
   )
 }
