@@ -57,6 +57,50 @@ describe('always visible, in the table and in the cards', () => {
   })
 })
 
+describe('an LLPIN in the wide table', () => {
+  const html = (View: typeof ResultsTable, text: string, open: number[] = []) =>
+    renderToStaticMarkup(createElement(View, { results: check(text).results, openLines: new Set(open), onToggle: () => {} }))
+  const SERIAL = 'An LLPIN is a serial number. It does not contain a state or year.'
+
+  /** The cells of the first row, each as its tags and words. */
+  const cells = (text: string) =>
+    html(ResultsTable, text).split('</tr>')[1]!.match(/<t[dh][ >].*?<\/t[dh]>/g) ?? []
+
+  it.each(['AAA-8637', 'AAAA1234', 'AAA-12B4'])('gives State and Year of %s a cell each', (line) => {
+    const row = cells(line)
+    expect(row).toHaveLength(9) // as many as there are headings
+    for (const cell of row.slice(5, 7)) {
+      expect(cell).toContain('<span aria-hidden="true">Not in LLPIN</span>')
+      expect(cell).toContain('<span class="sr-only">Not contained in an LLPIN</span>')
+      expect(cell).not.toMatch(/colspan="[^1]/i)
+    }
+    expect(row.join('').match(/Not in LLPIN/g)).toHaveLength(2)
+  })
+  it('leaves a CIN row as it was', () => {
+    const row = cells('L17110MH1973PLC019786')
+    expect(row).toHaveLength(9)
+    expect(row[5]).toContain('Maharashtra')
+    expect(row[6]).toContain('1973')
+    expect(row.join('')).not.toContain('LLPIN')
+  })
+  it('keeps one wide cell for a CIN that could not be split', () => {
+    expect(cells('L17110MH1973PLC01978')[4]).toMatch(/colspan="4"/i)
+  })
+  it('says why in the details of a valid LLPIN only', () => {
+    expect(html(ResultsTable, 'AAA-8637', [1]).split(SERIAL)).toHaveLength(2)
+    for (const line of ['AAAA1234', 'L17110MH1973PLC019786', 'HELLO']) {
+      expect(html(ResultsTable, line, [1]), line).not.toContain(SERIAL)
+    }
+  })
+  it('does not change the phone cards', () => {
+    const card = html(ResultCards, 'AAA-8637', [1])
+    expect(card).toContain('State, year')
+    expect(card.match(/Not contained in an LLPIN/g)).toHaveLength(1)
+    expect(card).not.toContain('Not in LLPIN')
+    expect(card).not.toContain(SERIAL)
+  })
+})
+
 describe('after View details', () => {
   it('shows every error, the parts and the MCA line', () => {
     for (const view of views('X17110XX1973ABC019786', [1])) {

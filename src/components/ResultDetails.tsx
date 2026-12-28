@@ -49,12 +49,15 @@ function Part({ part, index }: { part: CinPart; index: number }) {
   )
 }
 
-function Breakdown({ result }: { result: CheckResult }) {
+function Breakdown({ result, explainLlpin }: { result: CheckResult; explainLlpin: boolean }) {
   if (result.kind === 'unknown') return null
   if (result.kind === 'llpin') {
     return (
       <Row title="Breakdown">
         <p>An LLPIN is three letters and four digits. They carry no state, year or activity.</p>
+        {explainLlpin && result.valid && (
+          <p className="mt-1">An LLPIN is a serial number. It does not contain a state or year.</p>
+        )}
       </Row>
     )
   }
@@ -82,8 +85,15 @@ const OUTCOMES: Record<ChecklistItem['outcome'], { Icon: typeof Check; colour: s
   skipped: { Icon: Minus, colour: 'text-quiet' },
 }
 
+interface DetailsProps {
+  result: CheckResult
+  heading: Heading
+  /** The table shortens State and Year of an LLPIN, so its details say why they are missing. */
+  explainLlpin?: boolean
+}
+
 /** Everything that is shown only after "View details". */
-export function ResultDetails({ result, heading }: { result: CheckResult; heading: Heading }) {
+export function ResultDetails({ result, heading, explainLlpin = false }: DetailsProps) {
   const { errors, notes, changes } = result
   return (
     <HeadingLevel value={heading}>
@@ -93,7 +103,7 @@ export function ResultDetails({ result, heading }: { result: CheckResult; headin
         aria-label={`Details for line ${result.lineNumber}`}
         className="rounded-xl bg-soft p-4 md:p-6"
       >
-        <Breakdown result={result} />
+        <Breakdown result={result} explainLlpin={explainLlpin} />
         {errors.length > 0 && (
           <Row title={errors.length === 1 ? 'Problem' : `${errors.length} problems`}>
             <ul className="space-y-1.5 text-invalid">

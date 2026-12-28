@@ -1,5 +1,5 @@
-import type { CheckResult } from '../engine/types'
-import { factColumns } from '../utils/describeResult'
+import type { CheckResult, Fact } from '../engine/types'
+import { factColumns, type FactColumn } from '../utils/describeResult'
 import { Expandable } from './Expandable'
 import { NumberText } from './NumberText'
 import { ResultDetails } from './ResultDetails'
@@ -13,7 +13,8 @@ export interface ResultsProps {
   arriving?: boolean
 }
 
-// Widths fit the longest usual answer, so that a row stays on one line.
+// Widths fit the longest usual answer, so that a row stays on one line. Only from
+// 1240 px is there room for "Not in LLPIN" under Year; below that it takes two.
 const COLUMNS: [label: string, width: string][] = [
   ['Line', 'w-[4rem]'],
   ['Number', 'w-[14.125rem]'],
@@ -21,9 +22,29 @@ const COLUMNS: [label: string, width: string][] = [
   ['Entity', 'w-[5rem]'],
   ['Listing', 'w-[7.625rem]'],
   ['State', 'w-auto'],
-  ['Year', 'w-[5.125rem]'],
+  ['Year', 'w-[5.125rem] min-[77.5rem]:w-[6.375rem]'],
   ['Company type', 'w-[11.625rem]'],
 ]
+
+/** Here State and Year of an LLPIN each get their own cell, under their own heading. */
+function tableColumns(result: CheckResult): FactColumn[] {
+  return factColumns(result).flatMap((column) =>
+    column.fact.status === 'not-contained'
+      ? Array.from({ length: column.span }, (_, i) => ({ ...column, label: `${column.label} ${i + 1}`, span: 1 }))
+      : [column],
+  )
+}
+
+/** The full answer is too long for the Year column, so only screen readers get it. */
+function TableFact({ fact }: { fact: Fact }) {
+  if (fact.status !== 'not-contained') return <FactText fact={fact} />
+  return (
+    <span className="text-quiet">
+      <span aria-hidden>Not in LLPIN</span>
+      <span className="sr-only">{fact.text}</span>
+    </span>
+  )
+}
 
 /**
  * Laptop view. Each number is one card made of table rows: the answers, one line
@@ -60,9 +81,9 @@ export function ResultsTable({ results, openLines, onToggle, arriving = false }:
               <td>
                 <Status valid={result.valid} />
               </td>
-              {factColumns(result).map(({ label, fact, span }) => (
+              {tableColumns(result).map(({ label, fact, span }) => (
                 <td key={label} colSpan={span}>
-                  <FactText fact={fact} />
+                  <TableFact fact={fact} />
                 </td>
               ))}
               <td className="!pr-6 text-right">
@@ -76,7 +97,7 @@ export function ResultsTable({ results, openLines, onToggle, arriving = false }:
             </tr>
             <Expandable open={open} row>
               <div className="px-6 pb-6">
-                <ResultDetails result={result} heading="h3" />
+                <ResultDetails result={result} heading="h3" explainLlpin />
               </div>
             </Expandable>
           </tbody>

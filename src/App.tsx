@@ -31,6 +31,7 @@ import {
   announcePasted,
 } from './utils/announcements'
 import { formatDateTime } from './utils/format'
+import { undoFor, type Undo } from './utils/undo'
 
 const TITLE = 'CIN & LLPIN Checker'
 
@@ -70,7 +71,7 @@ export default function App() {
   const [checked, setChecked] = useState<Checked | null>(null)
   const [showEmptyError, setShowEmptyError] = useState(false)
   const [pasteBlocked, setPasteBlocked] = useState(false)
-  const [undo, setUndo] = useState<{ text: string; message: string } | null>(null)
+  const [undo, setUndo] = useState<Undo | null>(null)
   const [announcement, setAnnouncement] = useState<Announcement>({ id: 0, text: '' })
   const [howOpen, setHowOpen] = useState(false)
   /** The check for which we already said that the list changed. */
@@ -140,14 +141,14 @@ export default function App() {
     return isEmpty ? null : report
   }
 
-  /** Replaces the box, and offers "Undo" if the user's own text was in it. */
-  function replaceText(value: string, message: string): boolean {
-    const isOwnText = text.trim() !== '' && text !== EXAMPLE && text !== value
-    setUndo(isOwnText ? { text, message } : null)
+  /** Replaces the box. Returns true if "Undo" can bring the previous text back. */
+  function replaceText(value: string, message: string, previous = text): boolean {
+    const nextUndo = undoFor(previous, value, message)
+    setUndo(nextUndo)
     setText(value)
     setShowEmptyError(false)
     setPasteBlocked(false)
-    return isOwnText
+    return nextUndo !== null
   }
 
   function changeText(value: string) {
@@ -179,7 +180,7 @@ export default function App() {
     const kept = current.trim() === '' || current === EXAMPLE ? '' : current.replace(/\n*$/, '\n')
     const next = kept + pasted
     if (checked && next !== checked.text) outdatedCheck.current = checked.id
-    replaceText(next, 'Your clipboard was added.')
+    replaceText(next, 'Your clipboard was added.', current)
     const { lines, notChecked } = splitLines(next)
     announce(announcePasted(lines.length + notChecked))
     inputRef.current?.focus()
