@@ -5,6 +5,8 @@ part means.
 
 **Live site:** https://filesure-cin-llpin-checker-amber.vercel.app
 
+Every push to `main` updates the live site.
+
 **It does not look anything up in MCA records.** "Format valid" means that a number follows the rules. It does not mean
 that the company or LLP exists. The project is not connected to or approved by the MCA.
 
