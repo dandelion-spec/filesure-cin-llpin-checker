@@ -9,7 +9,7 @@ const check = (line: string) => checkIdentifiers(line, YEAR).results[0]!
 
 describe('code lists', () => {
   it('accepts every listed state and office code', () => {
-    // 36 states and territories, 5 of them with a second code, less none, plus 7 office codes.
+    // 41 state codes (37 places, 4 of them with two codes) plus 7 Registrar office codes.
     expect(Object.keys(STATE_CODES)).toHaveLength(48)
     for (const code of Object.keys(STATE_CODES)) {
       expect(check(`L17110${code}1973PLC019786`).valid, code).toBe(true)
