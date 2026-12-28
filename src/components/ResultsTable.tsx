@@ -24,8 +24,9 @@ const COLUMNS: [label: string, width: string][] = [
 ]
 
 /**
- * Laptop view. Each number is a group of rows: the answers, one line that
- * explains the result, and the details when they are open.
+ * Laptop view. Each number is one card made of table rows: the answers, one line
+ * that explains the result, and the details when they are open. It stays a real
+ * table, so the columns line up and screen readers can move by cell.
  */
 export function ResultsTable({ results, openLines, onToggle }: ResultsProps) {
   return (
@@ -33,10 +34,10 @@ export function ResultsTable({ results, openLines, onToggle }: ResultsProps) {
       <caption className="sr-only">
         Each number has a row with its answers, then a row with its message.
       </caption>
-      <thead className="border-y border-line bg-page text-[0.8125rem] text-quiet">
+      <thead className="text-[0.8125rem] text-quiet">
         <tr>
           {COLUMNS.map(([label, width]) => (
-            <th key={label} scope="col" className={`${width} py-2.5 pr-4 font-medium first:pl-6`}>
+            <th key={label} scope="col" className={`${width} pt-1 pr-4 font-medium first:pl-6`}>
               {label}
             </th>
           ))}
@@ -48,8 +49,8 @@ export function ResultsTable({ results, openLines, onToggle }: ResultsProps) {
       {results.map((result) => {
         const open = openLines.has(result.lineNumber)
         return (
-          <tbody key={result.lineNumber} className="border-t border-line transition-colors duration-150 first-of-type:border-t-0 hover:bg-page/60">
-            <tr className="*:pt-4 *:pr-4 *:align-baseline">
+          <tbody key={result.lineNumber} className="row-card">
+            <tr className="*:pt-7 *:pr-4 *:align-baseline">
               <td rowSpan={2} className="pl-6 text-quiet tabular-nums">{result.lineNumber}</td>
               <th scope="row" className="font-normal">
                 <NumberText result={result} />

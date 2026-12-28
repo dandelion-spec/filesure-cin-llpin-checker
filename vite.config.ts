@@ -4,5 +4,6 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  test: { environment: 'node', include: ['tests/**/*.test.ts'] },
+  // css: true lets a test read the theme colours from index.css.
+  test: { environment: 'node', css: true, include: ['tests/**/*.test.ts'] },
 })

@@ -28,7 +28,7 @@ function Part({ part }: { part: CinPart }) {
   return (
     <li
       className={`grid grid-cols-[5rem_minmax(0,1fr)] gap-x-3 big-text:grid-cols-1 border-l-2 pl-3 lg:block lg:border-t-2 lg:border-l-0 lg:pt-2 lg:pl-0 ${
-        part.valid ? 'border-main' : 'border-invalid'
+        part.valid ? 'border-accent' : 'border-invalid'
       }`}
     >
       <span className={`font-mono text-lg font-medium ${part.valid ? '' : 'text-invalid'}`}>
@@ -90,7 +90,7 @@ export function ResultDetails({ result, heading }: { result: CheckResult; headin
         id={detailsId(result.lineNumber)}
         role="group"
         aria-label={`Details for line ${result.lineNumber}`}
-        className="rounded-lg bg-page p-4 md:p-6"
+        className="tint rounded-xl p-4 md:p-6"
       >
         <Breakdown result={result} />
         {errors.length > 0 && (

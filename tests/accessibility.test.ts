@@ -3,6 +3,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import App from '../src/App'
+import css from '../src/index.css?raw'
 import { Announcer } from '../src/components/Announcer'
 import { ResultCards } from '../src/components/ResultCards'
 import { ResultsTable } from '../src/components/ResultsTable'
@@ -93,5 +94,47 @@ describe('structure', () => {
   it('says valid or invalid in words, not only in colour', () => {
     expect(table('AAA-1234')).toContain('Format valid')
     expect(table('HELLO')).toContain('Invalid format')
+  })
+})
+
+describe('theme', () => {
+  const colour = (name: string) =>
+    css.match(new RegExp(`--color-${name}: (#[0-9a-f]{6})`))?.[1] ?? ''
+
+  /** How bright a colour looks, from 0 to 1, by the WCAG formula. */
+  function brightness(name: string): number {
+    const part = (start: number) => {
+      const value = parseInt(colour(name).slice(start, start + 2), 16) / 255
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+    }
+    return 0.2126 * part(1) + 0.7152 * part(3) + 0.0722 * part(5)
+  }
+
+  function contrast(a: string, b: string): number {
+    const [first, second] = [brightness(a), brightness(b)]
+    return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05)
+  }
+
+  it.each([
+    ['ink', 'page'], ['ink', 'soft'], ['quiet', 'page'], ['placeholder', 'panel'],
+    ['main', 'page'], ['main', 'soft'], ['main', 'main-pale'], ['on-main', 'main'],
+    ['valid', 'valid-pale'], ['valid', 'soft'], ['invalid', 'invalid-pale'], ['invalid', 'soft'],
+    ['note', 'note-pale'], ['note', 'soft'],
+  ])('text in %s on %s has at least 4.5 to 1', (text, background) => {
+    expect(contrast(text, background)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('draws borders and the focus ring with at least 3 to 1', () => {
+    for (const line of ['accent', 'control']) {
+      expect(contrast(line, 'page')).toBeGreaterThanOrEqual(3)
+      expect(contrast(line, 'soft')).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  it('has one header, one main area, one footer and one main heading', () => {
+    const page = renderToStaticMarkup(createElement(App))
+    for (const tag of ['header', 'main', 'footer', 'h1']) {
+      expect(page.match(new RegExp(`<${tag}[ >]`, 'g'))).toHaveLength(1)
+    }
   })
 })

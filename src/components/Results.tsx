@@ -60,7 +60,7 @@ export function Results({ report, outdated, announce }: ResultsSectionProps) {
         <ResultActions report={report} announce={announce} />
       </div>
       {outdated && (
-        <p className="rounded-lg bg-note-pale px-3 py-2 text-sm text-note">
+        <p className="rounded-xl bg-note-pale px-3 py-2 text-sm text-note">
           You changed the list after this check. Press “Check numbers” to update the results.
         </p>
       )}
@@ -69,23 +69,14 @@ export function Results({ report, outdated, announce }: ResultsSectionProps) {
 
   return (
     <div className="animate-reveal space-y-4">
-      {isWide ? (
-        <div className="surface overflow-hidden">
-          <div className="px-6 py-5">{heading}</div>
-          <ResultsTable {...rows} />
-        </div>
-      ) : (
-        <>
-          {heading}
-          <ResultCards {...rows} />
-        </>
-      )}
+      {heading}
+      {isWide ? <ResultsTable {...rows} /> : <ResultCards {...rows} />}
       {remaining > 0 && (
         <div className="flex flex-wrap items-center gap-4">
           <button
             type="button"
             onClick={showMore}
-            className="press min-h-11 rounded-lg border border-control bg-panel px-4 font-medium hover:border-main hover:text-main active:bg-main-pale"
+            className="press min-h-11 rounded-xl border border-control bg-panel px-4 font-medium text-main hover:border-main hover:bg-soft active:bg-main-pale"
           >
             Show {Math.min(PAGE_SIZE, remaining)} more
           </button>

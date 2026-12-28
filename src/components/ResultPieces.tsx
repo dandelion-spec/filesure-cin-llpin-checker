@@ -7,7 +7,7 @@ export function Status({ valid }: { valid: boolean }) {
   const Icon = valid ? CircleCheck : CircleX
   return (
     <span
-      className={`inline-flex items-baseline gap-1.5 rounded-md px-2 py-0.5 text-sm font-medium whitespace-nowrap ${
+      className={`inline-flex items-baseline gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-medium whitespace-nowrap ${
         valid ? 'bg-valid-pale text-valid' : 'bg-invalid-pale text-invalid'
       }`}
     >

@@ -6,7 +6,7 @@ import { copyText, toPlainText } from '../utils/copyResults'
 import { downloadCsv } from '../utils/exportCsv'
 
 const BUTTON =
-  'press inline-flex min-h-11 flex-auto items-center justify-center gap-2 rounded-lg border border-control bg-panel px-4 text-[0.9375rem] font-medium whitespace-nowrap hover:border-main hover:text-main active:bg-main-pale sm:flex-none'
+  'press inline-flex min-h-11 flex-auto items-center justify-center gap-2 rounded-xl border border-control bg-panel px-4 text-[0.9375rem] font-medium whitespace-nowrap text-main hover:border-main hover:bg-soft active:bg-main-pale sm:flex-none'
 
 interface ResultActionsProps {
   report: CheckReport

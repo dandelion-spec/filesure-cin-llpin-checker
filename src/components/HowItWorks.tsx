@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import { Expandable } from './Expandable'
 
 const CIN_PARTS: [example: string, name: string, meaning: string][] = [
@@ -24,7 +24,7 @@ function Topic({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
       <h3 className="font-semibold">{title}</h3>
-      <div className="mt-1.5 space-y-2 text-[0.9375rem] leading-6 text-quiet">{children}</div>
+      <div className="mt-1.5 space-y-2 text-[0.9375rem] leading-6">{children}</div>
     </section>
   )
 }
@@ -126,23 +126,29 @@ export function HowItWorksContent() {
   )
 }
 
-export function HowItWorks() {
-  const [open, setOpen] = useState(false)
+interface HowItWorksProps {
+  open: boolean
+  onToggle: () => void
+  buttonRef: RefObject<HTMLButtonElement | null>
+}
+
+export function HowItWorks({ open, onToggle, buttonRef }: HowItWorksProps) {
   return (
-    <section className="surface mx-auto mt-6 max-w-[47.5rem] overflow-hidden">
+    <section id="how" className="surface mx-auto mt-8 max-w-[47.5rem] overflow-hidden">
       <h2>
         <button
           type="button"
+          ref={buttonRef}
           aria-expanded={open}
           aria-controls={open ? 'how-it-works' : undefined}
-          onClick={() => setOpen(!open)}
-          className="flex min-h-14 w-full items-center justify-between gap-4 rounded-xl px-4 text-left font-medium transition-colors duration-150 hover:text-main focus-visible:-outline-offset-2 sm:px-6"
+          onClick={onToggle}
+          className="flex min-h-16 w-full items-center justify-between gap-4 rounded-2xl px-4 text-left font-medium transition-colors duration-150 hover:bg-soft hover:text-main focus-visible:-outline-offset-2 sm:px-6"
         >
           How this works
           <ChevronDown
             size={20}
             aria-hidden
-            className={`shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+            className={`shrink-0 text-accent transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
           />
         </button>
       </h2>

@@ -18,7 +18,7 @@ interface InputPanelProps {
 }
 
 const QUIET_BUTTON =
-  'press min-h-11 flex-auto rounded-lg px-4 font-medium whitespace-nowrap text-main hover:bg-main-pale active:bg-line disabled:cursor-default disabled:text-quiet disabled:hover:bg-transparent sm:flex-none'
+  'press min-h-11 flex-auto rounded-xl px-4 font-medium whitespace-nowrap text-main hover:bg-main-pale active:bg-line disabled:cursor-default disabled:text-quiet disabled:hover:bg-transparent sm:flex-none'
 
 export function InputPanel(props: InputPanelProps) {
   const { inputRef, text, showEmptyError, undoMessage } = props
@@ -33,7 +33,7 @@ export function InputPanel(props: InputPanelProps) {
         props.onCheck()
       }}
       aria-label="Numbers to check"
-      className="surface p-4 sm:p-6"
+      className="surface p-4 shadow-raised sm:p-8"
     >
       <div className="mb-2 flex items-baseline justify-between gap-3">
         <label htmlFor="numbers" className="font-medium max-[22.4375rem]:text-sm">
@@ -57,8 +57,8 @@ export function InputPanel(props: InputPanelProps) {
         autoComplete="off"
         aria-invalid={showEmptyError}
         aria-describedby={showEmptyError ? 'empty-error format-hint' : 'format-hint'}
-        className={`block w-full resize-y rounded-lg border bg-panel p-3 font-mono text-base leading-7 transition-[border-color,box-shadow] duration-150 placeholder:text-placeholder focus-visible:border-main focus-visible:shadow-focus focus-visible:outline-offset-0 ${
-          showEmptyError ? 'border-invalid' : 'border-control hover:border-quiet'
+        className={`block w-full resize-y rounded-xl border bg-panel p-3 sm:p-4 font-mono text-base leading-7 transition-[border-color,box-shadow] duration-150 placeholder:text-placeholder focus-visible:border-accent focus-visible:shadow-focus focus-visible:outline-offset-0 ${
+          showEmptyError ? 'border-invalid' : 'border-control hover:border-main'
         }`}
       />
       <p id="format-hint" className="sr-only">
@@ -90,7 +90,7 @@ export function InputPanel(props: InputPanelProps) {
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button
           type="submit"
-          className="press min-h-11 w-full rounded-lg bg-main px-6 font-medium text-on-main hover:bg-main-dark active:bg-ink sm:w-auto"
+          className="press min-h-12 w-full rounded-xl bg-main px-8 font-semibold text-on-main shadow-button hover:bg-main-dark active:bg-ink sm:w-auto"
         >
           Check numbers
         </button>

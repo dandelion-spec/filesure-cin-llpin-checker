@@ -12,7 +12,7 @@ export function ResultCards({ results, openLines, onToggle }: ResultsProps) {
       {results.map((result) => {
         const open = openLines.has(result.lineNumber)
         return (
-          <li key={result.lineNumber} className="surface px-4 pt-4 pb-1 sm:px-6">
+          <li key={result.lineNumber} className="surface px-4 pt-4 pb-1 transition duration-150 hover:border-accent sm:px-6">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <span className="text-sm text-quiet">Line {result.lineNumber}</span>
               <Status valid={result.valid} />

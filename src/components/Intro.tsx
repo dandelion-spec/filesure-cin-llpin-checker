@@ -5,15 +5,15 @@ const FORMATS = [
 
 export function Intro() {
   return (
-    <header className="text-center">
+    <div className="text-center">
       <h1 className="text-[clamp(1.75rem,8.4vw,2.75rem)] leading-tight font-semibold tracking-[-0.02em] text-balance">
         CIN & LLPIN Checker
       </h1>
-      <p className="mt-2 text-lg text-balance text-quiet">
+      <p className="mt-3 text-lg text-balance">
         Paste company and LLP numbers.{' '}
         <span className="sm:block">See what each one means and what is wrong.</span>
       </p>
-    </header>
+    </div>
   )
 }
 
