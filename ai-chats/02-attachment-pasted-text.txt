@@ -1,0 +1,2751 @@
+I'll start by looking at the current code.
+
+Bash Show repo state, file list and Undo mentions
+git status --short; git log --oneline | head -3; ls; cat package.json; find src tests e2e test -type f 2>/dev/null | grep -v node_modules | xargs wc -l; grep -rn -i "undo" src --include=*.ts --include=*.tsx --include=*.css | head -60
+
+d6e9ffb Animated version: living number, sliding pages, results one by one, Safari fix
+ff4f8dc Add the sage palette, recent checks, analytics and an accessibility page
+13d63ed Apply the white and lavender theme with a header, footer and result cards
+README.md
+dist
+index.html
+node_modules
+package-lock.json
+package.json
+public
+src
+tests
+tsconfig.json
+vite.config.ts
+{
+  "name": "cin-llpin-checker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/ibm-plex-sans": "^6.0.1",
+    "@fontsource/newsreader": "^6.0.2",
+    "lucide-react": "^1.96.0",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
+   291 src/App.tsx
+   110 src/components/AccessibilityView.tsx
+   144 src/components/AnalyticsPanel.tsx
+    21 src/components/Announcer.tsx
+    55 src/components/ConfirmDialog.tsx
+    27 src/components/CountUp.tsx
+    43 src/components/Expandable.tsx
+    20 src/components/FormatGuide.tsx
+    25 src/components/Grow.tsx
+   189 src/components/Hero.tsx
+   188 src/components/HistoryView.tsx
+   163 src/components/HowItWorks.tsx
+   177 src/components/InputPanel.tsx
+    35 src/components/NumberText.tsx
+    19 src/components/PageTitle.tsx
+    81 src/components/ResultActions.tsx
+    55 src/components/ResultCards.tsx
+   148 src/components/ResultDetails.tsx
+   115 src/components/ResultPieces.tsx
+   104 src/components/Results.tsx
+    87 src/components/ResultsTable.tsx
+    18 src/components/Reveal.tsx
+    23 src/components/ScrollStage.tsx
+   128 src/components/SiteFrame.tsx
+    34 src/components/SummaryBar.tsx
+    31 src/data/companyTypes.ts
+    62 src/data/stateCodes.ts
+    50 src/engine/characters.ts
+    87 src/engine/checkIdentifiers.ts
+   168 src/engine/cin.ts
+    14 src/engine/detectType.ts
+     8 src/engine/facts.ts
+    78 src/engine/inputProcessor.ts
+    45 src/engine/llpin.ts
+    99 src/engine/types.ts
+     8 src/example.ts
+    57 src/history/analytics.ts
+   141 src/history/historyStore.ts
+    46 src/hooks/motionSetting.ts
+    22 src/hooks/useHistory.ts
+    14 src/hooks/useMediaQuery.ts
+    24 src/hooks/usePointerLight.ts
+   103 src/hooks/useSwipe.ts
+    72 src/hooks/useView.ts
+   631 src/index.css
+    10 src/main.tsx
+    33 src/utils/announcements.ts
+    61 src/utils/copyResults.ts
+    77 src/utils/describeResult.ts
+    67 src/utils/exportCsv.ts
+    15 src/utils/format.ts
+   144 tests/accessibility.test.ts
+   181 tests/edgeCases.test.ts
+   189 tests/export.test.ts
+   176 tests/history.test.ts
+    98 tests/interface.test.ts
+    60 tests/motion.test.ts
+   166 tests/specification.test.ts
+  5337 total
+src/App.tsx:73:  const [undo, setUndo] = useState<{ text: string; message: string } | null>(null)
+src/App.tsx:143:  /** Replaces the box, and offers "Undo" if the user's own text was in it. */
+src/App.tsx:146:    setUndo(isOwnText ? { text, message } : null)
+src/App.tsx:157:    setUndo(null)
+src/App.tsx:217:                    undoMessage={undo?.message ?? null}
+src/App.tsx:235:                    onUndo={() => {
+src/App.tsx:236:                      if (!undo) return
+src/App.tsx:237:                      announce(ANNOUNCE.undone)
+src/App.tsx:238:                      setText(undo.text)
+src/App.tsx:239:                      setUndo(null)
+src/components/AccessibilityView.tsx:51:            <li>Copy, download, paste, clear, undo and delete each give one short message.</li>
+src/components/ConfirmDialog.tsx:12: * Asks before something that cannot be undone. The browser's own <dialog> keeps
+src/components/HistoryView.tsx:180:          text={`This deletes ${checks.length === 1 ? 'your saved check' : `all ${checks.length} saved checks`} from this browser. It cannot be undone.`}
+src/components/InputPanel.tsx:16:  undoMessage: string | null
+src/components/InputPanel.tsx:23:  onUndo: () => void
+src/components/InputPanel.tsx:41:  const { inputRef, text, showEmptyError, pasteBlocked, undoMessage } = props
+src/components/InputPanel.tsx:147:      {undoMessage && (
+src/components/InputPanel.tsx:149:          {undoMessage}{' '}
+src/components/InputPanel.tsx:150:          <button type="button" onClick={props.onUndo} className="min-h-11 text-link rounded px-1 font-medium">
+src/components/InputPanel.tsx:151:            <span>Undo</span>
+src/utils/announcements.ts:10:  `${replacedOwnText ? 'Your list was replaced by the example. You can undo this.' : 'Example added.'} ${announceCheck(summary)}`
+src/utils/announcements.ts:13:  hadOwnText ? 'Your list was cleared. You can undo this.' : 'The box was cleared.'
+src/utils/announcements.ts:26:  undone: 'Your list is back.',
+Bash Read the results table and App component
+cat $(find src -name ResultsTable.tsx); cat src/App.tsx
+
+import type { CheckResult } from '../engine/types'
+import { factColumns } from '../utils/describeResult'
+import { Expandable } from './Expandable'
+import { NumberText } from './NumberText'
+import { ResultDetails } from './ResultDetails'
+import { arrival, DetailsToggle, FactText, Messages, Status } from './ResultPieces'
+
+export interface ResultsProps {
+  results: CheckResult[]
+  openLines: ReadonlySet<number>
+  onToggle: (lineNumber: number) => void
+  /** True while the results arrive one by one. */
+  arriving?: boolean
+}
+
+// Widths fit the longest usual answer, so that a row stays on one line.
+const COLUMNS: [label: string, width: string][] = [
+  ['Line', 'w-[4rem]'],
+  ['Number', 'w-[14.125rem]'],
+  ['Result', 'w-[9rem]'],
+  ['Entity', 'w-[5rem]'],
+  ['Listing', 'w-[7.625rem]'],
+  ['State', 'w-auto'],
+  ['Year', 'w-[5.125rem]'],
+  ['Company type', 'w-[11.625rem]'],
+]
+
+/**
+ * Laptop view. Each number is one card made of table rows: the answers, one line
+ * that explains the result, and the details when they are open. It stays a real
+ * table, so the columns line up and screen readers can move by cell.
+ */
+export function ResultsTable({ results, openLines, onToggle, arriving = false }: ResultsProps) {
+  return (
+    <table className="w-full table-fixed border-separate border-spacing-0 text-left text-[0.9375rem]">
+      <caption className="sr-only">
+        Each number has a row with its answers, then a row with its message.
+      </caption>
+      <thead className="text-[0.8125rem] text-quiet">
+        <tr>
+          {COLUMNS.map(([label, width]) => (
+            <th key={label} scope="col" className={`${width} pt-1 pr-4 font-medium first:pl-6`}>
+              {label}
+            </th>
+          ))}
+          <th scope="col" className="w-[7.75rem]">
+            <span className="sr-only">Details</span>
+          </th>
+        </tr>
+      </thead>
+      {results.map((result, index) => {
+        const open = openLines.has(result.lineNumber)
+        return (
+          <tbody key={result.lineNumber} {...arrival(arriving, index, 'row-card')}>
+            <tr className="*:pt-4 *:pr-4 *:align-baseline">
+              <td rowSpan={2} className="pl-6 text-quiet tabular-nums">{result.lineNumber}</td>
+              <th scope="row" className="font-normal">
+                <NumberText result={result} />
+              </th>
+              <td>
+                <Status valid={result.valid} />
+              </td>
+              {factColumns(result).map(({ label, fact, span }) => (
+                <td key={label} colSpan={span}>
+                  <FactText fact={fact} />
+                </td>
+              ))}
+              <td className="!pr-6 text-right">
+                <DetailsToggle result={result} open={open} onToggle={onToggle} />
+              </td>
+            </tr>
+            <tr>
+              <td colSpan={8} className="pt-1 pr-6 pb-4">
+                <Messages result={result} />
+              </td>
+            </tr>
+            <Expandable open={open} row>
+              <div className="px-6 pb-6">
+                <ResultDetails result={result} heading="h3" />
+              </div>
+            </Expandable>
+          </tbody>
+        )
+      })}
+    </table>
+  )
+}
+import { AnimatePresence, motion, MotionConfig } from 'motion/react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
+import { AccessibilityView } from './components/AccessibilityView'
+import { Announcer, type Announcement } from './components/Announcer'
+import { HistoryView } from './components/HistoryView'
+import { InputPanel } from './components/InputPanel'
+import { HowItWorks } from './components/HowItWorks'
+import { FormatGuide } from './components/FormatGuide'
+import { Hero } from './components/Hero'
+import { Results } from './components/Results'
+import { Reveal } from './components/Reveal'
+import { ScrollStage } from './components/ScrollStage'
+import { SiteFooter, SiteHeader } from './components/SiteFrame'
+import { checkIdentifiers } from './engine/checkIdentifiers'
+import { splitLines } from './engine/inputProcessor'
+import type { CheckReport } from './engine/types'
+import { EXAMPLE } from './example'
+import type { SavedCheck, SaveOutcome } from './history/historyStore'
+import { history } from './hooks/useHistory'
+import { isMotionOff, useMotionOff } from './hooks/motionSetting'
+import { usePointerLight } from './hooks/usePointerLight'
+import { useSwipe } from './hooks/useSwipe'
+import { useView, VIEW_LINKS, VIEW_NAMES } from './hooks/useView'
+import {
+  ANNOUNCE,
+  announceCheck,
+  announceClear,
+  announceExample,
+  announceOpened,
+  announcePasted,
+} from './utils/announcements'
+import { formatDateTime } from './utils/format'
+
+const TITLE = 'CIN & LLPIN Checker'
+
+/** Where a checked list came from, or what happened to it in the history. */
+type Origin = SaveOutcome | 'example' | { openedFrom: number }
+
+/** One finished check, with the text it was made from. */
+interface Checked {
+  id: number
+  text: string
+  report: CheckReport
+  origin: Origin
+  /** True for a new check, false for one that was opened from the history. */
+  fresh: boolean
+}
+
+function originNote(origin: Origin): ReactNode {
+  if (typeof origin === 'object') return `Saved check from ${formatDateTime(origin.openedFrom)}.`
+  if (origin === 'example') return 'This is the example list. It is not saved in your history.'
+  if (origin === 'too-long') return 'This list is too long to save in your history.'
+  if (origin === 'not-stored') return 'Your browser did not let this page save your history.'
+  return (
+    <>
+      Saved in your{' '}
+      <a href={VIEW_LINKS.history} className="text-link inline-flex min-h-11 items-center font-medium">
+        <span>history</span>
+      </a>
+      , in this browser only.
+    </>
+  )
+}
+
+export default function App() {
+  const view = useView()
+  const motionOff = useMotionOff()
+  const [text, setText] = useState('')
+  const [checked, setChecked] = useState<Checked | null>(null)
+  const [showEmptyError, setShowEmptyError] = useState(false)
+  const [pasteBlocked, setPasteBlocked] = useState(false)
+  const [undo, setUndo] = useState<{ text: string; message: string } | null>(null)
+  const [announcement, setAnnouncement] = useState<Announcement>({ id: 0, text: '' })
+  const [howOpen, setHowOpen] = useState(false)
+  /** The check for which we already said that the list changed. */
+  const outdatedCheck = useRef(0)
+  const nextCheckId = useRef(1)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+  const resultsRef = useRef<HTMLElement>(null)
+  const howRef = useRef<HTMLButtonElement>(null)
+  const mainRef = useRef<HTMLElement>(null)
+  const checkId = checked?.id
+  const isFresh = checked?.fresh ?? false
+  useSwipe(mainRef, view)
+  usePointerLight()
+
+  // After a new check the page glides down to the results. The browser stops
+  // this by itself as soon as the user scrolls.
+  useEffect(() => {
+    if (checkId === undefined || !isFresh) return
+    resultsRef.current?.scrollIntoView({ behavior: isMotionOff() ? 'auto' : 'smooth', block: 'start' })
+  }, [checkId, isFresh])
+
+  // A new view starts at its heading, so that a screen reader says where you are.
+  // When something else should get the focus, it is put in focusNext first.
+  const shownView = useRef(view)
+  const focusNext = useRef<(() => HTMLElement | null) | null>(null)
+  useEffect(() => {
+    document.title = view === 'checker' ? TITLE : `${VIEW_NAMES[view]} | ${TITLE}`
+    if (shownView.current === view) return
+    shownView.current = view
+    const target = focusNext.current?.() ?? document.getElementById(`title-${view}`)
+    focusNext.current = null
+    window.scrollTo(0, 0)
+    target?.focus()
+  }, [view])
+
+  function goToChecker(target: () => HTMLElement | null) {
+    if (view === 'checker') {
+      target()?.focus()
+      return
+    }
+    focusNext.current = target
+    window.location.hash = VIEW_LINKS.checker
+  }
+
+  /** From the opening section down to the box. */
+  function startChecking() {
+    const input = inputRef.current
+    input?.focus({ preventScroll: true })
+    input?.form?.scrollIntoView({ behavior: isMotionOff() ? 'auto' : 'smooth', block: 'center' })
+  }
+
+  const announce = (message: string) => setAnnouncement(({ id }) => ({ id: id + 1, text: message }))
+
+  /** Checks the text and returns the report, or null when there is nothing to check. */
+  function check(value: string): CheckReport | null {
+    const now = new Date()
+    const report = checkIdentifiers(value, now.getFullYear())
+    const isEmpty = report.results.length === 0
+    const save = () => (value === EXAMPLE ? 'example' : history.add(value, report, now.getTime()))
+    // The error must be on the page before the focus moves, because a screen
+    // reader reads it together with the box.
+    flushSync(() => {
+      setShowEmptyError(isEmpty)
+      setChecked(isEmpty ? null : { id: nextCheckId.current++, text: value, report, origin: save(), fresh: true })
+    })
+    if (isEmpty) inputRef.current?.focus()
+    return isEmpty ? null : report
+  }
+
+  /** Replaces the box, and offers "Undo" if the user's own text was in it. */
+  function replaceText(value: string, message: string): boolean {
+    const isOwnText = text.trim() !== '' && text !== EXAMPLE && text !== value
+    setUndo(isOwnText ? { text, message } : null)
+    setText(value)
+    setShowEmptyError(false)
+    setPasteBlocked(false)
+    return isOwnText
+  }
+
+  function changeText(value: string) {
+    setText(value)
+    setShowEmptyError(false)
+    setPasteBlocked(false)
+    setUndo(null)
+    // Said once after each check, so that typing is not interrupted.
+    if (checked && value !== checked.text && outdatedCheck.current !== checked.id) {
+      outdatedCheck.current = checked.id
+      announce(ANNOUNCE.outdated)
+    }
+  }
+
+  /** Adds the clipboard below what is already in the box. */
+  async function paste() {
+    let pasted: string
+    try {
+      pasted = await navigator.clipboard.readText()
+    } catch {
+      // The browser said no, or it has no Paste button support.
+      setPasteBlocked(true)
+      announce(ANNOUNCE.pasteBlocked)
+      inputRef.current?.focus()
+      return
+    }
+    // Read from the box itself: the user may have typed while the browser asked.
+    const current = inputRef.current?.value ?? text
+    const kept = current.trim() === '' || current === EXAMPLE ? '' : current.replace(/\n*$/, '\n')
+    const next = kept + pasted
+    if (checked && next !== checked.text) outdatedCheck.current = checked.id
+    replaceText(next, 'Your clipboard was added.')
+    const { lines, notChecked } = splitLines(next)
+    announce(announcePasted(lines.length + notChecked))
+    inputRef.current?.focus()
+  }
+
+  /** Shows a saved check. The year of that day is used, so the results are the same. */
+  function openSaved({ text: value, savedAt }: SavedCheck) {
+    const report = checkIdentifiers(value, new Date(savedAt).getFullYear())
+    replaceText(value, 'Your list was replaced by the saved check.')
+    setChecked({ id: nextCheckId.current++, text: value, report, origin: { openedFrom: savedAt }, fresh: false })
+    announce(announceOpened(formatDateTime(savedAt), report.summary))
+    goToChecker(() => resultsRef.current)
+  }
+
+  return (
+    <MotionConfig reducedMotion={motionOff ? 'always' : 'never'}>
+      <div className="flex min-h-dvh flex-col overflow-x-clip">
+        <SiteHeader view={view} onSkip={() => mainRef.current?.focus()} />
+        <main
+          ref={mainRef}
+          tabIndex={-1}
+            className="page w-full flex-1 px-4 pt-8 pb-14 outline-none sm:px-6 sm:pt-12 sm:pb-20"
+        >
+          <div className="mx-auto max-w-[80rem]">
+            {/* Hidden, not removed, so that open details are still open when you come back. */}
+            <div hidden={view !== 'checker'}>
+              <Hero onStart={startChecking} />
+              <div className="mx-auto mt-10 max-w-[47.5rem] sm:mt-12">
+                <ScrollStage>
+                  <InputPanel
+                    inputRef={inputRef}
+                    text={text}
+                    showEmptyError={showEmptyError}
+                    pasteBlocked={pasteBlocked}
+                    undoMessage={undo?.message ?? null}
+                    onChange={changeText}
+                    onCheck={() => {
+                      const report = check(text)
+                      if (report) announce(announceCheck(report.summary))
+                      return report !== null
+                    }}
+                    onPaste={paste}
+                    onExample={() => {
+                      const replacedOwnText = replaceText(EXAMPLE, 'Your list was replaced by the example.')
+                      const report = check(EXAMPLE)
+                      if (report) announce(announceExample(report.summary, replacedOwnText))
+                    }}
+                    onClear={() => {
+                      announce(announceClear(replaceText('', 'Your list was cleared.')))
+                      setChecked(null)
+                      inputRef.current?.focus()
+                    }}
+                    onUndo={() => {
+                      if (!undo) return
+                      announce(ANNOUNCE.undone)
+                      setText(undo.text)
+                      setUndo(null)
+                      setChecked(null)
+                      inputRef.current?.focus()
+                    }}
+                  />
+                </ScrollStage>
+              </div>
+
+              <AnimatePresence initial={false}>
+                {checked && (
+                  <motion.section
+                    key="results"
+                    ref={resultsRef}
+                    tabIndex={-1}
+                    aria-label="Results"
+                    className="mt-10 scroll-mt-24 rounded-2xl"
+                    exit={{ opacity: 0, y: 16, transition: { duration: motionOff ? 0 : 0.18 } }}
+                  >
+                    <Results
+                      key={checked.id}
+                      report={checked.report}
+                      outdated={checked.text !== text}
+                      announce={announce}
+                      note={originNote(checked.origin)}
+                      fresh={checked.fresh}
+                    />
+                  </motion.section>
+                )}
+              </AnimatePresence>
+              {!checked && <FormatGuide />}
+
+              <Reveal className="mt-8">
+                <HowItWorks open={howOpen} onToggle={() => setHowOpen(!howOpen)} buttonRef={howRef} />
+              </Reveal>
+            </div>
+
+            {view === 'history' && <HistoryView onOpen={openSaved} announce={announce} />}
+            {view === 'accessibility' && <AccessibilityView />}
+          </div>
+        </main>
+
+        <Announcer announcement={announcement} />
+
+        <SiteFooter
+          onHowItWorks={() => {
+            setHowOpen(true)
+            goToChecker(() => howRef.current)
+          }}
+        />
+      </div>
+    </MotionConfig>
+  )
+}
+Bash Search for the LLPIN wording across the project
+grep -rn -i "Not contained\|Not in LLPIN\|serial number\|does not contain\|colSpan" src README.md docs 2>/dev/null | head -60
+
+src/components/Expandable.tsx:36:      <td colSpan={9} className="p-0">
+src/components/ResultsTable.tsx:64:                <td key={label} colSpan={span}>
+src/components/ResultsTable.tsx:73:              <td colSpan={8} className="pt-1 pr-6 pb-4">
+src/engine/facts.ts:6:export const notInLlpin: Fact = { status: 'not-contained', text: 'Not contained in an LLPIN' }
+src/engine/llpin.ts:12:    // An LLPIN is a serial number. It carries no state, year or listing.
+src/utils/describeResult.ts:15: * as "Not contained in an LLPIN" for state and year, share one wide cell.
+Bash Read the helpers and result components
+cat src/utils/describeResult.ts src/components/ResultPieces.tsx src/components/ResultDetails.tsx src/components/ResultCards.tsx src/engine/facts.ts src/engine/llpin.ts src/engine/types.ts src/utils/announcements.ts src/example.ts src/components/Results.tsx
+
+// Turns a result object into what the table, cards and details show.
+// It never decides whether a number is valid. That is the engine's job.
+import type { CheckResult, Fact, Summary } from '../engine/types'
+import { formatCount, plural } from './format'
+export interface FactColumn {
+  label: string
+  fact: Fact
+  /** How many table columns this answer covers. */
+  span: number
+}
+
+/**
+ * The five answers in table order. Neighbours that say the same thing, such
+ * as "Not contained in an LLPIN" for state and year, share one wide cell.
+ * In a CIN that was split into parts, each unknown answer keeps its own cell.
+ */
+export function factColumns({ facts, parts }: CheckResult): FactColumn[] {
+  const columns: FactColumn[] = []
+  for (const [label, fact] of [
+    ['Entity', facts.entity],
+    ['Listing', facts.listing],
+    ['State', facts.state],
+    ['Year', facts.year],
+    ['Company type', facts.companyType],
+  ] as const) {
+    const previous = columns.at(-1)
+    const canShare = fact.status !== 'unreadable' || parts.length === 0
+    if (previous && canShare && previous.fact.text === fact.text) {
+      previous.span += 1
+      previous.label += `, ${label.toLowerCase()}`
+    } else {
+      columns.push({ label, fact, span: 1 })
+    }
+  }
+  return columns
+}
+
+/** Short enough for a narrow column. The error message explains the rest. */
+export const factText = (fact: Fact) => (fact.status === 'unreadable' ? 'Not known' : fact.text)
+
+/** The number after cleaning. A valid LLPIN gets its hyphen: AAA-1234. */
+export const cleanedText = (result: CheckResult) => (result.valid ? result.display : result.cleaned)
+
+/** One sentence, for screen readers and for the copied text. */
+export function summaryText({ checked, valid, invalid, duplicates, notChecked }: Summary): string {
+  const text = `${formatCount(checked)} checked, ${formatCount(valid)} valid, ${formatCount(invalid)} invalid, ${plural(duplicates, 'duplicate')}`
+  return notChecked > 0 ? `${text}. ${plural(notChecked, 'line')} not checked.` : text
+}
+
+export interface ChecklistItem {
+  label: string
+  outcome: 'passed' | 'failed' | 'skipped'
+  text: string
+}
+
+/** The short "What we checked" list. It always ends with the MCA line. */
+export function checklist({ kind, valid, errors }: CheckResult): ChecklistItem[] {
+  const item = (label: string, outcome: ChecklistItem['outcome'], text: string) => ({ label, outcome, text })
+  const mca = item('MCA record', 'skipped', 'not checked')
+  if (kind === 'unknown') return [item('Looks like a CIN or an LLPIN', 'failed', 'no'), mca]
+
+  const needed = kind === 'cin' ? '21 characters' : '7 characters'
+  const characters = kind === 'cin' ? 'Characters and codes in each part' : 'Three letters, then four digits'
+  if (errors.some((e) => e.code === 'WRONG_LENGTH')) {
+    return [
+      item(`Length of ${needed}`, 'failed', 'wrong'),
+      item(characters, 'skipped', 'not checked, because the length is wrong'),
+      mca,
+    ]
+  }
+  return [
+    item(`Length of ${needed}`, 'passed', 'correct'),
+    item(characters, valid ? 'passed' : 'failed', valid ? 'correct' : 'problem found'),
+    mca,
+  ]
+}
+// Small pieces shared by the table and the phone cards, so both say the same.
+import { ChevronDown, CircleCheck, CircleX, Copy, TriangleAlert } from 'lucide-react'
+import type { CSSProperties } from 'react'
+import type { CheckResult, Fact } from '../engine/types'
+import { trimLine } from '../engine/inputProcessor'
+import { factText } from '../utils/describeResult'
+import { shorten } from '../utils/format'
+
+/** This many results arrive one after another. The rest come together with the last. */
+const ONE_BY_ONE = 12
+const STEP_MS = 140
+const START_MS = 250
+
+/** The class and delay that make a result arrive after the one above it. */
+export function arrival(arriving: boolean, index: number, className: string) {
+  if (!arriving) return { className }
+  const delay = `${START_MS + Math.min(index, ONE_BY_ONE) * STEP_MS}ms`
+  return { className: `${className} arriving`, style: { '--delay': delay } as CSSProperties }
+}
+
+export function Status({ valid }: { valid: boolean }) {
+  const Icon = valid ? CircleCheck : CircleX
+  return (
+    <span
+      className={`inline-flex items-baseline gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-medium whitespace-nowrap ${
+        valid ? 'bg-valid-pale text-valid' : 'bg-invalid-pale text-invalid'
+      }`}
+    >
+      <Icon size={16} className="status-icon self-center" aria-hidden />
+      {valid ? 'Format valid' : 'Invalid format'}
+    </span>
+  )
+}
+
+const FACT_COLOURS: Record<Fact['status'], string> = {
+  known: '',
+  unconfirmed: '',
+  faulty: 'text-invalid',
+  'not-contained': 'text-quiet',
+  'not-applicable': 'text-quiet',
+  unreadable: 'text-quiet',
+}
+
+export function FactText({ fact }: { fact: Fact }) {
+  return <span className={FACT_COLOURS[fact.status]}>{factText(fact)}</span>
+}
+
+/**
+ * The line under every number. A valid number gets the MCA reminder, an
+ * invalid one gets its main error. Notes and duplicates follow.
+ */
+export function Messages({ result }: { result: CheckResult }) {
+  const [main, ...others] = result.errors
+  const typed = trimLine(result.original)
+  return (
+    <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+      {main ? (
+        <p className="text-invalid">
+          {main.message}
+          {others.length > 0 && (
+            <span className="text-quiet">
+              {' '}
+              {others.length === 1 ? '1 more problem' : `${others.length} more problems`} in the details.
+            </span>
+          )}
+        </p>
+      ) : (
+        <p className="text-quiet">Not checked against MCA records</p>
+      )}
+      {typed !== result.display && (
+        <p className="text-quiet">
+          Typed as <span className="font-mono break-all">{shorten(typed, 42)}</span>
+        </p>
+      )}
+      {result.notes.length > 0 && (
+        <p className="flex items-center gap-1.5 text-note">
+          <TriangleAlert size={14} className="shrink-0" aria-hidden />
+          Unusual, please double-check
+        </p>
+      )}
+      {result.duplicateOf !== null && (
+        <p className="flex items-center gap-1.5 text-quiet">
+          <Copy size={14} className="shrink-0" aria-hidden />
+          Same as line {result.duplicateOf}
+        </p>
+      )}
+    </div>
+  )
+}
+
+interface ToggleProps {
+  result: CheckResult
+  open: boolean
+  onToggle: (lineNumber: number) => void
+}
+
+export const detailsId = (lineNumber: number) => `details-${lineNumber}`
+export const toggleId = (lineNumber: number) => `toggle-${lineNumber}`
+
+export function DetailsToggle({ result, open, onToggle }: ToggleProps) {
+  return (
+    <button
+      type="button"
+      id={toggleId(result.lineNumber)}
+      aria-expanded={open}
+      aria-controls={open ? detailsId(result.lineNumber) : undefined}
+      onClick={() => onToggle(result.lineNumber)}
+      className="inline-flex min-h-11 items-center gap-1 rounded-md text-sm font-medium whitespace-nowrap text-main text-link min-[75rem]:min-h-6"
+    >
+      <span>{open ? 'Hide details' : 'View details'}</span>
+      <span className="sr-only"> for line {result.lineNumber}</span>
+      <ChevronDown size={16} aria-hidden className={`transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
+    </button>
+  )
+}
+import { Check, CircleX, Minus, TriangleAlert, X } from 'lucide-react'
+import { createContext, useContext, type CSSProperties, type ReactNode } from 'react'
+import type { CheckResult, CinPart } from '../engine/types'
+import { checklist, cleanedText, type ChecklistItem } from '../utils/describeResult'
+import { shorten } from '../utils/format'
+import { detailsId } from './ResultPieces'
+
+/** Under a card heading the sections are one level deeper than in the table. */
+type Heading = 'h3' | 'h4'
+const HeadingLevel = createContext<Heading>('h3')
+
+/** One labelled section: the title on the left, the content on the right. */
+function Row({ title, children }: { title: string; children: ReactNode }) {
+  const Title = useContext(HeadingLevel)
+  return (
+    <section className="grid gap-x-6 gap-y-2 border-t border-line py-4 first:border-t-0 first:pt-0 last:pb-0 md:grid-cols-[9rem_minmax(0,1fr)]">
+      <Title className="text-sm font-semibold">{title}</Title>
+      <div className="text-sm">{children}</div>
+    </section>
+  )
+}
+
+/** One part of a CIN. A row on a phone, a column on a laptop. */
+function Part({ part, index }: { part: CinPart; index: number }) {
+  const position = part.start === part.end ? `Position ${part.start}` : `Positions ${part.start} to ${part.end}`
+  // The digits are already shown large, so repeating them would add nothing.
+  const isPlainNumber = /^[0-9]+$/.test(part.text)
+  return (
+    <li
+      style={{ '--i': index } as CSSProperties}
+      className={`part grid grid-cols-[5rem_minmax(0,1fr)] gap-x-3 big-text:grid-cols-1 border-l-2 pl-3 lg:block lg:border-t-2 lg:border-l-0 lg:pt-2 lg:pl-0 ${
+        part.valid ? 'border-accent' : 'border-invalid'
+      }`}
+    >
+      <span className={`font-mono text-lg font-medium ${part.valid ? '' : 'text-invalid'}`}>
+        {part.text}
+      </span>
+      <div className="pt-0.5">
+        <p className="font-medium">{part.label}</p>
+        <p className="text-[0.8125rem] text-quiet">{position}</p>
+        {part.valid && !isPlainNumber && <p className="mt-1">{part.meaning}</p>}
+        {!part.valid && (
+          <p className="mt-1 flex items-center gap-1 text-invalid">
+            <CircleX size={14} className="shrink-0" aria-hidden /> Problem here
+          </p>
+        )}
+      </div>
+    </li>
+  )
+}
+
+function Breakdown({ result }: { result: CheckResult }) {
+  if (result.kind === 'unknown') return null
+  if (result.kind === 'llpin') {
+    return (
+      <Row title="Breakdown">
+        <p>An LLPIN is three letters and four digits. They carry no state, year or activity.</p>
+      </Row>
+    )
+  }
+  if (result.parts.length === 0) {
+    return (
+      <Row title="Breakdown">
+        <p>Not split into parts, because the length is wrong and the parts may have moved.</p>
+      </Row>
+    )
+  }
+  return (
+    <Row title="Breakdown">
+      <ol className="grid gap-3 lg:grid-cols-[0.8fr_1fr_1.2fr_1fr_1.6fr_1.4fr]">
+        {result.parts.map((part, index) => (
+          <Part key={part.key} part={part} index={index} />
+        ))}
+      </ol>
+    </Row>
+  )
+}
+
+const OUTCOMES: Record<ChecklistItem['outcome'], { Icon: typeof Check; colour: string }> = {
+  passed: { Icon: Check, colour: 'text-valid' },
+  failed: { Icon: X, colour: 'text-invalid' },
+  skipped: { Icon: Minus, colour: 'text-quiet' },
+}
+
+/** Everything that is shown only after "View details". */
+export function ResultDetails({ result, heading }: { result: CheckResult; heading: Heading }) {
+  const { errors, notes, changes } = result
+  return (
+    <HeadingLevel value={heading}>
+      <div
+        id={detailsId(result.lineNumber)}
+        role="group"
+        aria-label={`Details for line ${result.lineNumber}`}
+        className="rounded-xl bg-soft p-4 md:p-6"
+      >
+        <Breakdown result={result} />
+        {errors.length > 0 && (
+          <Row title={errors.length === 1 ? 'Problem' : `${errors.length} problems`}>
+            <ul className="space-y-1.5 text-invalid">
+              {errors.map((error) => (
+                <li key={error.code + error.message} className="flex gap-2">
+                  <CircleX size={16} className="mt-0.5 shrink-0" aria-hidden />
+                  <span>{error.message}</span>
+                </li>
+              ))}
+            </ul>
+          </Row>
+        )}
+        {notes.length > 0 && (
+          <Row title="Notes">
+            <ul className="space-y-1.5 text-note">
+              {notes.map((note) => (
+                <li key={note} className="flex gap-2">
+                  <TriangleAlert size={16} className="mt-0.5 shrink-0" aria-hidden />
+                  <span>{note}</span>
+                </li>
+              ))}
+            </ul>
+          </Row>
+        )}
+        <Row title="Cleaning">
+          <dl className="grid grid-cols-[3.75rem_minmax(0,1fr)] gap-x-2 big-text:grid-cols-1 gap-y-1 max-sm:text-[0.8125rem]">
+            <dt className="text-quiet">Typed</dt>
+            <dd className="font-mono break-all whitespace-pre-wrap">{shorten(result.original, 120)}</dd>
+            <dt className="text-quiet">Cleaned</dt>
+            <dd className="font-mono break-all">{shorten(cleanedText(result), 120) || '(nothing left)'}</dd>
+          </dl>
+          {changes.length > 0 && <p className="mt-2">{changes.join(' ')}</p>}
+        </Row>
+        <Row title="What we checked">
+          <ul className="space-y-1">
+            {checklist(result).map(({ label, outcome, text }) => {
+              const { Icon, colour } = OUTCOMES[outcome]
+              return (
+                <li key={label} className="flex gap-2">
+                  <Icon size={16} className={`mt-0.5 shrink-0 ${colour}`} aria-hidden />
+                  <span>
+                    {label}: {text}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+        </Row>
+      </div>
+    </HeadingLevel>
+  )
+}
+import { factColumns } from '../utils/describeResult'
+import { Expandable } from './Expandable'
+import { NumberText } from './NumberText'
+import { ResultDetails } from './ResultDetails'
+import { arrival, DetailsToggle, FactText, Messages, Status } from './ResultPieces'
+import type { ResultsProps } from './ResultsTable'
+
+/** Phone and tablet view: the same content as the table, one card per number. */
+export function ResultCards({ results, openLines, onToggle, arriving = false }: ResultsProps) {
+  return (
+    <ul className="space-y-3">
+      {results.map((result, index) => {
+        const open = openLines.has(result.lineNumber)
+        return (
+          <li key={result.lineNumber} {...arrival(arriving, index, 'surface gold-edge px-4 pt-4 pb-1 sm:px-6')}>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+              <span className="text-sm text-quiet">Line {result.lineNumber}</span>
+              <Status valid={result.valid} />
+            </div>
+            <h3 className="mt-2 mb-1">
+              <NumberText result={result} />
+            </h3>
+            <Messages result={result} />
+            {result.kind !== 'unknown' && (
+              <dl className="mt-3 space-y-1.5 border-t border-line pt-3 text-[0.9375rem] md:grid md:grid-cols-[1fr_1.2fr_1.8fr_0.9fr_1.9fr] md:gap-4 md:space-y-0">
+                {factColumns(result).map(({ label, fact, span }) => (
+                  <div
+                    key={label}
+                    style={{ gridColumn: `span ${span}` }}
+                    className="grid grid-cols-[min(7.5rem,45%)_minmax(0,1fr)] wrap-anywhere gap-x-3 big-text:grid-cols-1 md:block"
+                  >
+                    <dt className="text-quiet md:text-[0.8125rem]">{label}</dt>
+                    <dd>
+                      <FactText fact={fact} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <div className="mt-2">
+              <DetailsToggle result={result} open={open} onToggle={onToggle} />
+            </div>
+            <div className="-mx-2 sm:-mx-4">
+              <Expandable open={open}>
+                <div className="pt-1 pb-2 sm:pb-3">
+                  <ResultDetails result={result} heading="h4" />
+                </div>
+              </Expandable>
+            </div>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+import type { Fact } from './types'
+
+export const known = (text: string): Fact => ({ status: 'known', text })
+export const unconfirmed = (text: string): Fact => ({ status: 'unconfirmed', text })
+export const faulty = (text: string): Fact => ({ status: 'faulty', text })
+export const notInLlpin: Fact = { status: 'not-contained', text: 'Not contained in an LLPIN' }
+export const notApplicable: Fact = { status: 'not-applicable', text: 'Does not apply' }
+export const unreadable: Fact = { status: 'unreadable', text: 'Could not be decoded' }
+import { isDigit, isLetter, suggestion, toCharacters } from './characters'
+import { known, notApplicable, notInLlpin } from './facts'
+import type { Check, CheckError } from './types'
+
+const LLPIN_LENGTH = 7
+
+/** Checks a cleaned LLPIN: three letters, then four digits. */
+export function checkLlpin(cleaned: string): Check {
+  return {
+    errors: findErrors(toCharacters(cleaned)),
+    notes: [],
+    // An LLPIN is a serial number. It carries no state, year or listing.
+    facts: {
+      entity: known('LLP'),
+      listing: notApplicable,
+      state: notInLlpin,
+      year: notInLlpin,
+      companyType: notApplicable,
+    },
+    parts: [],
+  }
+}
+
+function findErrors(chars: string[]): CheckError[] {
+  if (chars.length !== LLPIN_LENGTH) {
+    return [
+      {
+        code: 'WRONG_LENGTH',
+        message: `This has ${chars.length} characters, not counting a hyphen. An LLPIN needs 7: three letters and four digits, such as AAA-1234.`,
+      },
+    ]
+  }
+  // detectType() already made sure that the first three are letters.
+  return chars.slice(3).flatMap((char, i): CheckError[] => {
+    if (isDigit(char)) return []
+    const shown = isLetter(char) ? char : `"${char}"`
+    return [
+      {
+        code: 'BAD_LLPIN_DIGIT',
+        message: `${shown} is where a digit belongs (character ${i + 4}, not counting the hyphen).${suggestion(char, 'digit')}`,
+        positions: [i + 4],
+      },
+    ]
+  })
+}
+/** What a line turned out to be. */
+export type IdentifierKind = 'cin' | 'llpin' | 'unknown'
+
+export type ErrorCode =
+  | 'UNKNOWN_IDENTIFIER'
+  | 'LINE_TOO_LONG'
+  | 'WRONG_LENGTH'
+  | 'BAD_LISTING'
+  | 'BAD_INDUSTRY'
+  | 'BAD_STATE'
+  | 'BAD_YEAR'
+  | 'BAD_COMPANY_TYPE'
+  | 'BAD_REGISTRATION'
+  | 'BAD_LLPIN_DIGIT'
+
+/** One thing that is wrong. Positions count from 1, after cleaning. */
+export interface CheckError {
+  code: ErrorCode
+  message: string
+  positions?: number[]
+}
+
+/**
+ * One answer the user came for, such as the state.
+ * "faulty" means we can read it but it cannot be right, such as a future year.
+ * "unreadable" means the number is faulty here, so we do not guess.
+ */
+export type Fact =
+  | { status: 'known'; text: string }
+  | { status: 'unconfirmed'; text: string }
+  | { status: 'faulty'; text: string }
+  | { status: 'not-contained'; text: string }
+  | { status: 'not-applicable'; text: string }
+  | { status: 'unreadable'; text: string }
+
+export interface Facts {
+  entity: Fact
+  listing: Fact
+  state: Fact
+  year: Fact
+  companyType: Fact
+}
+
+export type CinPartKey =
+  | 'listing'
+  | 'industry'
+  | 'state'
+  | 'year'
+  | 'companyType'
+  | 'registration'
+
+/** One of the six labelled pieces of a CIN. */
+export interface CinPart {
+  key: CinPartKey
+  label: string
+  start: number
+  end: number
+  text: string
+  valid: boolean
+  meaning: string
+}
+
+/** What a CIN or LLPIN checker works out from the cleaned text. */
+export interface Check {
+  errors: CheckError[]
+  notes: string[]
+  facts: Facts
+  /** Empty for an LLPIN, and for a CIN of the wrong length. */
+  parts: CinPart[]
+}
+
+/** The one result object that the table, the details and the CSV all read. */
+export interface CheckResult extends Check {
+  lineNumber: number
+  original: string
+  cleaned: string
+  /** The number as it should be shown, for example AAA-1234. */
+  display: string
+  kind: IdentifierKind
+  valid: boolean
+  /** What we tidied before checking, in words. */
+  changes: string[]
+  /** Line number of the first copy, or null. */
+  duplicateOf: number | null
+}
+
+export interface Summary {
+  checked: number
+  valid: number
+  invalid: number
+  duplicates: number
+  /** Non-blank lines beyond the limit. */
+  notChecked: number
+}
+
+export interface CheckReport {
+  results: CheckResult[]
+  summary: Summary
+}
+// The sentences a screen reader speaks after an action. One place keeps them
+// short and stops two messages from talking over each other.
+import type { Summary } from '../engine/types'
+import { summaryText } from './describeResult'
+import { formatCount, plural } from './format'
+
+export const announceCheck = (summary: Summary) => `Check finished. ${summaryText(summary).replace(/\.$/, '')}.`
+
+export const announceExample = (summary: Summary, replacedOwnText: boolean) =>
+  `${replacedOwnText ? 'Your list was replaced by the example. You can undo this.' : 'Example added.'} ${announceCheck(summary)}`
+
+export const announceClear = (hadOwnText: boolean) =>
+  hadOwnText ? 'Your list was cleared. You can undo this.' : 'The box was cleared.'
+
+export const announceShown = (shown: number, total: number) =>
+  `Showing ${formatCount(Math.min(shown, total))} of ${formatCount(total)}.`
+
+export const announcePasted = (count: number) => `Pasted. ${plural(count, 'identifier')} in the box.`
+
+export const announceOpened = (date: string, summary: Summary) =>
+  `Opened the check from ${date}. ${summaryText(summary).replace(/\.$/, '')}.`
+
+export const announceDeleted = (left: number) => `Check deleted. ${plural(left, 'saved check')} left.`
+
+export const ANNOUNCE = {
+  undone: 'Your list is back.',
+  outdated: 'The list changed. Press Check identifiers to update the results.',
+  copied: 'All results copied.',
+  copyFailed: 'Your browser blocked copying. Download the CSV instead.',
+  pasteBlocked: 'Your browser blocked pasting. Press Ctrl+V in the box.',
+  historyCleared: 'History cleared.',
+  download: 'CSV download started.',
+}
+/** Shown by "Try an example". One of each kind of result a user may meet. */
+export const EXAMPLE = `L17110MH1973PLC019786
+U78100UW2026PTC257434
+AAA-1234
+L1711OMH1973PLC019786
+L17110XX1973PLC019786
+L17110MH1973PLC01978
+aaa1234`
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { CheckReport } from '../engine/types'
+import { isMotionOff } from '../hooks/motionSetting'
+import { useMediaQuery } from '../hooks/useMediaQuery'
+import { announceShown } from '../utils/announcements'
+import { formatCount } from '../utils/format'
+import { ResultActions } from './ResultActions'
+import { ResultCards } from './ResultCards'
+import { toggleId } from './ResultPieces'
+import { ResultsTable } from './ResultsTable'
+import { SummaryBar } from './SummaryBar'
+
+const PAGE_SIZE = 50
+/** Longer than the last delay plus its movement, see arrival() in ResultPieces. */
+const ARRIVE_MS = 3000
+
+interface ResultsSectionProps {
+  report: CheckReport
+  /** True when the text was edited after this check. */
+  outdated: boolean
+  /** Speaks a sentence to screen reader users. */
+  announce: (message: string) => void
+  /** A line above the results, such as when a saved check was made. */
+  note: ReactNode
+  /** True right after a check. Then the results arrive one by one. */
+  fresh: boolean
+}
+
+export function Results({ report, outdated, announce, note, fresh }: ResultsSectionProps) {
+  const [shown, setShown] = useState(PAGE_SIZE)
+  const [openLines, setOpenLines] = useState<ReadonlySet<number>>(new Set())
+  // Only once: coming back to this page or opening an old check does not replay it.
+  const [arriving, setArriving] = useState(() => fresh && !isMotionOff())
+  useEffect(() => {
+    const timer = setTimeout(() => setArriving(false), ARRIVE_MS)
+    return () => clearTimeout(timer)
+  }, [])
+  // Narrower than this (1200 px), a 21-character CIN would break across two
+  // lines. In rem, so that people with large browser text get the cards.
+  const isWide = useMediaQuery('(min-width: 75rem)')
+
+  const { results, summary } = report
+  const remaining = results.length - shown
+
+  // "Show more" can disappear when it is pressed, which would lose the keyboard
+  // focus. So the focus moves to the first of the new results.
+  const firstNewLine = useRef<number | null>(null)
+  useEffect(() => {
+    if (firstNewLine.current === null) return
+    document.getElementById(toggleId(firstNewLine.current))?.focus()
+    firstNewLine.current = null
+  }, [shown])
+
+  function showMore() {
+    firstNewLine.current = results[shown]?.lineNumber ?? null
+    setShown(shown + PAGE_SIZE)
+    announce(announceShown(shown + PAGE_SIZE, results.length))
+  }
+
+  function toggle(lineNumber: number) {
+    setOpenLines((current) => {
+      const next = new Set(current)
+      if (!next.delete(lineNumber)) next.add(lineNumber)
+      return next
+    })
+  }
+
+  const rows = { results: results.slice(0, shown), openLines, onToggle: toggle, arriving }
+  const heading = (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <SummaryBar summary={summary} play={arriving} />
+        <ResultActions report={report} announce={announce} />
+      </div>
+      <p className="text-sm text-quiet">{note}</p>
+      {outdated && (
+        <p className="rounded-xl bg-note-pale px-3 py-2 text-sm text-note">
+          You changed the list after this check. Press “Check identifiers” to update the results.
+        </p>
+      )}
+    </div>
+  )
+
+  return (
+    <div className="space-y-4">
+      {heading}
+      {isWide ? <ResultsTable {...rows} /> : <ResultCards {...rows} />}
+      {remaining > 0 && (
+        <div className="flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            onClick={showMore}
+            className="press min-h-11 rounded-xl border border-control bg-panel px-4 font-medium text-main hover:border-main hover:bg-soft active:bg-main-pale"
+          >
+            Show {Math.min(PAGE_SIZE, remaining)} more
+          </button>
+          <p className="text-sm text-quiet">
+            Showing {formatCount(shown)} of {formatCount(results.length)}
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}
+Bash Read the interface tests and find uses of the shared cell
+cat tests/interface.test.ts tests/accessibility.test.ts tests/motion.test.ts vite.config.ts; grep -n "factColumns\|span\|contained" -r tests src | head -50; grep -n -i "undo\|LLPIN" README.md
+
+// Checks what the page shows for a result, without opening a browser.
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import { ResultCards } from '../src/components/ResultCards'
+import { ResultsTable } from '../src/components/ResultsTable'
+import { checkIdentifiers } from '../src/engine/checkIdentifiers'
+import { EXAMPLE } from '../src/example'
+import { checklist, factColumns, summaryText } from '../src/utils/describeResult'
+import { shorten } from '../src/utils/format'
+
+const check = (text: string) => checkIdentifiers(text, 2026)
+const one = (line: string) => check(line).results[0]!
+
+/** The visible words of the table and of the cards. */
+function views(text: string, open: number[] = []) {
+  const props = { results: check(text).results, openLines: new Set(open), onToggle: () => {} }
+  return [ResultsTable, ResultCards].map((View) =>
+    renderToStaticMarkup(createElement(View, props)).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '),
+  )
+}
+
+describe('always visible, in the table and in the cards', () => {
+  it('shows all six answers for a valid CIN', () => {
+    for (const view of views('L17110MH1973PLC019786')) {
+      for (const text of ['Format valid', 'Not checked against MCA records', 'Company', 'Listed', 'Maharashtra', '1973', 'Public limited company']) {
+        expect(view).toContain(text)
+      }
+    }
+  })
+  it('shows the main error and counts the others', () => {
+    for (const view of views('X17110XX1973ABC019786')) {
+      expect(view).toContain('Invalid format')
+      expect(view).toContain('Position 1 must be L')
+      expect(view).toContain('2 more problems in the details')
+      expect(view).not.toContain('ABC is not a company type')
+    }
+  })
+  it('shows a future year next to its error', () => {
+    for (const view of views('L17110MH2073PLC019786')) {
+      expect(view.match(/ 2073 /g)).toHaveLength(3) // in the number, as the year, in the error
+      expect(view).toContain('The year 2073 is in the future')
+      expect(view).toContain('Maharashtra')
+    }
+  })
+  it('marks a duplicate and an unusual number', () => {
+    for (const view of views('L17110MH1973PTC019786\nL17110MH1973PTC019786')) {
+      expect(view).toContain('Same as line 1')
+      expect(view).toContain('Unusual, please double-check')
+    }
+  })
+  it('shortens a very long line', () => {
+    for (const view of views('L1' + 'A'.repeat(4998))) {
+      expect(view).toContain('too long')
+      expect(view.length).toBeLessThan(600)
+    }
+  })
+})
+
+describe('after View details', () => {
+  it('shows every error, the parts and the MCA line', () => {
+    for (const view of views('X17110XX1973ABC019786', [1])) {
+      expect(view).toContain('XX is not a state code we recognise')
+      expect(view).toContain('ABC is not a company type code we recognise')
+      expect(view).toContain('Registration number')
+      expect(view).toContain('MCA record: not checked')
+    }
+  })
+  it('never claims a company is active, registered or verified', () => {
+    for (const view of views(EXAMPLE, [1, 2, 3, 4, 5, 6, 7])) {
+      expect(view).not.toMatch(/\b(active|registered|exists|verified)\b/i)
+    }
+  })
+})
+
+describe('helpers', () => {
+  it('fills exactly five table columns for every kind of result', () => {
+    for (const line of ['L17110MH1973PLC019786', 'AAA-1234', 'L17110', 'AAA-12B4', 'HELLO', 'X17110XX2073ABC019786']) {
+      expect(factColumns(one(line)).reduce((sum, c) => sum + c.span, 0), line).toBe(5)
+    }
+  })
+  it('shares a cell only when the whole answer is missing', () => {
+    const spans = (line: string) => factColumns(one(line)).map((c) => c.span)
+    expect(spans('AAA-1234')).toEqual([1, 1, 2, 1])
+    expect(spans('L17110MH1973PLC01978')).toEqual([1, 4])
+    expect(spans('X17110XX1973ABC019786')).toEqual([1, 1, 1, 1, 1])
+  })
+  it('does not say codes were checked when the length is wrong', () => {
+    expect(checklist(one('L17110')).map((i) => i.outcome)).toEqual(['failed', 'skipped', 'skipped'])
+  })
+  it('writes the summary sentence', () => {
+    expect(summaryText(check(EXAMPLE).summary)).toBe('7 checked, 4 valid, 3 invalid, 1 duplicate')
+  })
+  it('shortens without cutting an emoji in half', () => {
+    expect(shorten('😀😀😀😀', 3)).toBe('😀😀…')
+    expect(shorten('abc', 3)).toBe('abc')
+  })
+})
+// What a screen reader is given: names, structure and spoken messages.
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import App from '../src/App'
+import css from '../src/index.css?raw'
+import { Announcer } from '../src/components/Announcer'
+import { ResultCards } from '../src/components/ResultCards'
+import { ResultsTable } from '../src/components/ResultsTable'
+import { checkIdentifiers } from '../src/engine/checkIdentifiers'
+import { ANNOUNCE, announceCheck, announceClear, announceExample, announceShown } from '../src/utils/announcements'
+
+const check = (text: string) => checkIdentifiers(text, 2026)
+const table = (text: string, open: number[] = []) => render(ResultsTable, text, open)
+const cards = (text: string, open: number[] = []) => render(ResultCards, text, open)
+const render = (View: typeof ResultsTable, text: string, open: number[]) =>
+  renderToStaticMarkup(createElement(View, { results: check(text).results, openLines: new Set(open), onToggle: () => {} }))
+
+describe('spoken messages', () => {
+  it('gives the counts after a check, and never the list', () => {
+    const { summary } = check('AAA-1234\nAAA-1234\nHELLO')
+    expect(announceCheck(summary)).toBe('Check finished. 3 checked, 2 valid, 1 invalid, 1 duplicate.')
+  })
+  it('says how many lines were not checked, with one full stop', () => {
+    const summary = { checked: 2000, valid: 2000, invalid: 0, duplicates: 0, notChecked: 1 }
+    expect(announceCheck(summary)).toBe(
+      'Check finished. 2,000 checked, 2,000 valid, 0 invalid, 0 duplicates. 1 line not checked.',
+    )
+  })
+  it('says when the user’s own list can be brought back', () => {
+    const { summary } = check('AAA-1234')
+    expect(announceExample(summary, true)).toMatch(/^Your list was replaced .* You can undo this\. Check finished/)
+    expect(announceExample(summary, false)).toMatch(/^Example added\. Check finished/)
+    expect(announceClear(true)).toContain('undo')
+    expect(announceClear(false)).not.toContain('undo')
+  })
+  it('never says more numbers are shown than there are', () => {
+    expect(announceShown(100, 60)).toBe('Showing 60 of 60.')
+    expect(announceShown(100, 2000)).toBe('Showing 100 of 2,000.')
+  })
+  it('keeps every message short', () => {
+    for (const text of Object.values(ANNOUNCE)) expect(text.length).toBeLessThan(70)
+  })
+  it('is one polite region', () => {
+    const html = renderToStaticMarkup(createElement(Announcer, { announcement: { id: 1, text: 'Hello.' } }))
+    expect(html).toContain('role="status"')
+    expect(html).toContain('Hello.')
+  })
+  it('changes even when the same words are said twice', () => {
+    const say = (id: number) =>
+      renderToStaticMarkup(createElement(Announcer, { announcement: { id, text: 'Hello.' } }))
+    expect(say(1)).not.toBe(say(2))
+  })
+})
+
+describe('structure', () => {
+  const page = renderToStaticMarkup(createElement(App))
+  it('has one main area, one h1 and one live region', () => {
+    expect(page.match(/<main/g)).toHaveLength(1)
+    expect(page.match(/<h1/g)).toHaveLength(1)
+    expect(page.match(/role="(status|alert)"|aria-live/g)).toHaveLength(1)
+  })
+  it('labels the text box and describes what belongs in it', () => {
+    expect(page).toContain('<label for="numbers"')
+    expect(page).toContain('aria-describedby="format-hint enter-hint"')
+    expect(page).toContain('id="format-hint"')
+  })
+  it('gives each table row its number as a header, and each column a name', () => {
+    const html = table('AAA-1234\nHELLO')
+    expect(html.match(/<th scope="row"/g)).toHaveLength(2)
+    expect(html.match(/<th scope="col"/g)).toHaveLength(9)
+    expect(html).toContain('<caption')
+    expect(html).not.toMatch(/<td[^>]*><\/td>/)
+  })
+  it('makes each card number a heading, with its details one level below', () => {
+    const html = cards('L17110MH1973PLC019786\nAAA-1234', [1])
+    expect(html.match(/<h3/g)).toHaveLength(2)
+    expect(html).toMatch(/<h4[^>]*>Breakdown/)
+    expect(table('AAA-1234', [1])).toMatch(/<h3[^>]*>Breakdown/)
+  })
+  it('tells the details buttons apart and says whether they are open', () => {
+    for (const html of [table('AAA-1234\nHELLO', [2]), cards('AAA-1234\nHELLO', [2])]) {
+      expect(html).toContain('<span class="sr-only"> for line 1</span>')
+      expect(html).toMatch(/id="toggle-1" aria-expanded="false"/)
+      expect(html).toMatch(/id="toggle-2" aria-expanded="true" aria-controls="details-2"/)
+      expect(html).toContain('aria-label="Details for line 2"')
+    }
+  })
+  it('hides every decorative icon', () => {
+    for (const html of [page, table('X17110XX2073ABC019786\nL17110MH1973PTC019786', [1, 2])]) {
+      for (const icon of html.match(/<svg[^>]*>/g) ?? []) expect(icon).toContain('aria-hidden="true"')
+    }
+  })
+  it('says valid or invalid in words, not only in colour', () => {
+    expect(table('AAA-1234')).toContain('Format valid')
+    expect(table('HELLO')).toContain('Invalid format')
+  })
+})
+
+describe('theme', () => {
+  const colour = (name: string) =>
+    css.match(new RegExp(`--color-${name}: (#[0-9a-f]{6})`))?.[1] ?? ''
+
+  /** How bright a colour looks, from 0 to 1, by the WCAG formula. */
+  function brightness(name: string): number {
+    const part = (start: number) => {
+      const value = parseInt(colour(name).slice(start, start + 2), 16) / 255
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+    }
+    return 0.2126 * part(1) + 0.7152 * part(3) + 0.0722 * part(5)
+  }
+
+  function contrast(a: string, b: string): number {
+    const [first, second] = [brightness(a), brightness(b)]
+    return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05)
+  }
+
+  it.each([
+    ['ink', 'page'], ['ink', 'soft'], ['quiet', 'panel'], ['quiet', 'soft'], ['main', 'panel'], ['note', 'page'],
+    ['valid', 'page'], ['invalid', 'page'], ['quiet', 'page'], ['placeholder', 'field'],
+    ['main', 'page'], ['main', 'soft'], ['main', 'main-pale'], ['on-main', 'main'],
+    ['valid', 'valid-pale'], ['valid', 'soft'], ['invalid', 'invalid-pale'], ['invalid', 'soft'],
+    ['note', 'note-pale'], ['note', 'soft'],
+  ])('text in %s on %s has at least 4.5 to 1', (text, background) => {
+    expect(contrast(text, background)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('draws borders and the focus ring with at least 3 to 1', () => {
+    for (const background of ['page', 'soft', 'panel', 'field']) {
+      expect(contrast('main', background)).toBeGreaterThanOrEqual(3)
+    }
+    // Sage borders are only used on the warm white cards and the text box.
+    for (const background of ['panel', 'field']) {
+      expect(contrast('control', background)).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  it('has one header, one main area, one footer and one main heading', () => {
+    const page = renderToStaticMarkup(createElement(App))
+    for (const tag of ['header', 'main', 'footer', 'h1']) {
+      expect(page.match(new RegExp(`<${tag}[ >]`, 'g'))).toHaveLength(1)
+    }
+  })
+})
+// The movement must never hide, delay or drop a result.
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import { ResultsTable } from '../src/components/ResultsTable'
+import { arrival } from '../src/components/ResultPieces'
+import { checkIdentifiers } from '../src/engine/checkIdentifiers'
+import { neighbour } from '../src/hooks/useView'
+import css from '../src/index.css?raw'
+
+const list = (count: number) => Array.from({ length: count }, (_, i) => `AAA-${String(i).padStart(4, '0')}`).join('\n')
+const table = (count: number, arriving: boolean) =>
+  renderToStaticMarkup(
+    createElement(ResultsTable, {
+      results: checkIdentifiers(list(count), 2026).results,
+      openLines: new Set<number>(),
+      onToggle: () => {},
+      arriving,
+    }),
+  )
+
+describe('results that arrive one by one', () => {
+  it.each([1, 12, 13, 2000])('has all %i results on the page from the start', (count) => {
+    const html = table(count, true)
+    expect(html.match(/<tbody/g)).toHaveLength(count)
+    expect(html.match(/Format valid/g)).toHaveLength(count)
+  })
+  it('gives the first 12 their own moment and the rest one shared moment', () => {
+    const delays = Array.from({ length: 2000 }, (_, i) => JSON.stringify(arrival(true, i, '').style))
+    expect(new Set(delays.slice(0, 12)).size).toBe(12)
+    expect(new Set(delays.slice(12)).size).toBe(1)
+  })
+  it('does not move results that were already seen', () => {
+    expect(table(3, false)).not.toContain('arriving')
+  })
+})
+
+describe('sliding between pages', () => {
+  it('follows the order of the menu and stops at the ends', () => {
+    expect(neighbour('checker', 1)).toBe('history')
+    expect(neighbour('history', 1)).toBe('accessibility')
+    expect(neighbour('accessibility', -1)).toBe('history')
+    expect(neighbour('checker', -1)).toBeNull()
+    expect(neighbour('accessibility', 1)).toBeNull()
+  })
+})
+
+describe('styles', () => {
+  it('stops every animation and transition when motion is off', () => {
+    expect(css).toMatch(/\[data-motion='off'\] \*[\s\S]*animation: none !important;\s*transition: none !important;/)
+  })
+  it('never uses gold for text of its own', () => {
+    expect(css).not.toMatch(/[^-]color: var\(--color-gold\)/)
+  })
+  it('does not position a group of table rows, which Safari ignores', () => {
+    const rowCard = css.slice(css.indexOf('@utility row-card'), css.indexOf('/* Every button'))
+    expect(rowCard).not.toContain('position: relative')
+    expect(rowCard).not.toContain('position: absolute')
+  })
+})
+import tailwindcss from '@tailwindcss/vite'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  // css: true lets a test read the theme colours from index.css.
+  test: { environment: 'node', css: true, include: ['tests/**/*.test.ts'] },
+})
+tests/accessibility.test.ts:83:      expect(html).toContain('<span class="sr-only"> for line 1</span>')
+tests/export.test.ts:135:State, year: Not contained in an LLPIN
+tests/export.test.ts:142:State, year: Not contained in an LLPIN
+tests/export.test.ts:187:    for (const { text, label } of parts) expect(html).toMatch(new RegExp(`>${text}</span> <span[^>]*>${label}<`))
+tests/interface.test.ts:9:import { checklist, factColumns, summaryText } from '../src/utils/describeResult'
+tests/interface.test.ts:79:      expect(factColumns(one(line)).reduce((sum, c) => sum + c.span, 0), line).toBe(5)
+tests/interface.test.ts:83:    const spans = (line: string) => factColumns(one(line)).map((c) => c.span)
+tests/interface.test.ts:84:    expect(spans('AAA-1234')).toEqual([1, 1, 2, 1])
+tests/interface.test.ts:85:    expect(spans('L17110MH1973PLC01978')).toEqual([1, 4])
+tests/interface.test.ts:86:    expect(spans('X17110XX1973ABC019786')).toEqual([1, 1, 1, 1, 1])
+tests/specification.test.ts:56:    expect(r.facts.state.text).toBe('Not contained in an LLPIN')
+tests/specification.test.ts:57:    expect(r.facts.year.text).toBe('Not contained in an LLPIN')
+src/App.tsx:59:        <span>history</span>
+src/components/AnalyticsPanel.tsx:36:            <span className="inline-flex items-center gap-1.5">
+src/components/AnalyticsPanel.tsx:39:            </span>{' '}
+src/components/AnalyticsPanel.tsx:40:            <span className="tabular-nums">
+src/components/AnalyticsPanel.tsx:41:              <span className="font-semibold">{formatCount(count)}</span>{' '}
+src/components/AnalyticsPanel.tsx:42:              <span className="text-quiet">({percent(count, total)})</span>
+src/components/AnalyticsPanel.tsx:43:            </span>
+src/components/AnalyticsPanel.tsx:70:          <span className="sr-only">
+src/components/AnalyticsPanel.tsx:72:          </span>
+src/components/AnalyticsPanel.tsx:78:              <span className="font-medium tabular-nums">{compact(checked)}</span>
+src/components/AnalyticsPanel.tsx:89:            <span className="mt-1.5 text-quiet">
+src/components/AnalyticsPanel.tsx:91:              <span className="block big-text:inline"> {date.getDate()}</span>
+src/components/AnalyticsPanel.tsx:92:            </span>
+src/components/Announcer.tsx:18:      <span key={id}>{spoken}</span>
+src/components/CountUp.tsx:26:  return <span ref={ref}>{formatCount(value)}</span>
+src/components/FormatGuide.tsx:13:            <span className="font-semibold text-ink">{name}</span> · {who}, {shape}
+src/components/Hero.tsx:38:      <span className="font-mono text-lg font-medium sm:text-[1.375rem]">
+src/components/Hero.tsx:40:          <span key={i} className={part.start + i <= typed ? '' : 'opacity-0'}>
+src/components/Hero.tsx:42:          </span>
+src/components/Hero.tsx:44:      </span>
+src/components/Hero.tsx:46:        <motion.span
+src/components/Hero.tsx:52:          <span className="block font-medium">{part.label}</span>
+src/components/Hero.tsx:53:          <span className="block text-quiet">
+src/components/Hero.tsx:55:          </span>
+src/components/Hero.tsx:56:        </motion.span>
+src/components/Hero.tsx:117:        Sample number<span className="sr-only"> {SAMPLE}, split into its parts</span>
+src/components/Hero.tsx:145:        <motion.span className="inline-block" {...rise(0.05)}>
+src/components/Hero.tsx:147:        </motion.span>{' '}
+src/components/Hero.tsx:148:        <motion.span className="inline-block" {...rise(0.14)}>
+src/components/Hero.tsx:149:          <span className="title-block">company number</span>
+src/components/Hero.tsx:150:        </motion.span>{' '}
+src/components/Hero.tsx:151:        <motion.span className="inline-block" {...rise(0.23)}>
+src/components/Hero.tsx:153:          <span className="relative inline-block italic">
+src/components/Hero.tsx:171:          </span>
+src/components/Hero.tsx:172:        </motion.span>
+src/components/HistoryView.tsx:54:          <span className="font-mono break-all">{shorten(first, 42)}</span>
+src/components/HistoryView.tsx:55:          {counts.checked > 1 && <span className="text-quiet"> and {formatCount(counts.checked - 1)} more</span>}
+src/components/HistoryView.tsx:58:          <span className="inline-flex items-center gap-1.5 text-valid">
+1:# CIN & LLPIN Checker
+3:Checks the format of Indian company (CIN) and LLP (LLPIN) numbers and explains what each part means.
+34:- "AA0-1234" is reported as neither a CIN nor an LLPIN. The page does not guess that the 0 was meant as an O.
+factColumns also feeds the phone cards and the copied text, so I'll split the cell inside the table only. First I'll check that, plus the row CSS and what the tests can render.
+
+Bash Check shared helper uses, ignored files, DOM tools and row CSS
+grep -rn "factColumns" src; sed -n 120,189p tests/export.test.ts; cat .gitignore; git check-ignore dist; ls node_modules | grep -i -E "jsdom|happy-dom|playwright|puppeteer"; grep -n -A45 "@utility row-card" src/index.css; sed -n 135,177p src/components/InputPanel.tsx
+
+src/components/ResultCards.tsx:1:import { factColumns } from '../utils/describeResult'
+src/components/ResultCards.tsx:26:                {factColumns(result).map(({ label, fact, span }) => (
+src/components/ResultsTable.tsx:2:import { factColumns } from '../utils/describeResult'
+src/components/ResultsTable.tsx:63:              {factColumns(result).map(({ label, fact, span }) => (
+src/utils/copyResults.ts:2:import { factColumns, factText, summaryText } from './describeResult'
+src/utils/copyResults.ts:11:    ...(kind === 'unknown' ? [] : factColumns(result).map(({ label, fact }) => `${label}: ${factText(fact)}`)),
+src/utils/describeResult.ts:18:export function factColumns({ facts, parts }: CheckResult): FactColumn[] {
+Only the format was checked, not MCA records.
+
+Line 1: L17110MH2073PLC019786
+Invalid format
+Problem: The year 2073 is in the future (positions 9 to 12).
+Entity: Company
+Listing: Listed
+State: Maharashtra
+Year: 2073
+Company type: Public limited company
+
+Line 2: AAA-1234
+Format valid
+Entity: LLP
+Listing: Does not apply
+State, year: Not contained in an LLPIN
+Company type: Does not apply
+
+Line 3: AAA-1234
+Format valid
+Entity: LLP
+Listing: Does not apply
+State, year: Not contained in an LLPIN
+Company type: Does not apply
+Same as line 2`,
+    )
+  })
+  it('includes every problem and note', () => {
+    const text = toPlainText(check('X17110XX1973ABC019786\nL17110MH1973PTC019786'))
+    expect(text.match(/Problem: /g)).toHaveLength(3)
+    expect(text).toContain('Note: Unusual, please double-check')
+  })
+  it('never claims a company is active, registered or verified', () => {
+    expect(toPlainText(check(EXAMPLE)) + toCsv(check(EXAMPLE).results)).not.toMatch(
+      /\b(active|registered|genuine|exists|verified)\b/i,
+    )
+  })
+})
+
+describe('copying', () => {
+  it('uses the clipboard', async () => {
+    const writeText = vi.fn(async () => {})
+    const fallback = vi.fn(() => false)
+    expect(await copyText('hello', { writeText }, fallback)).toBe(true)
+    expect(writeText).toHaveBeenCalledWith('hello')
+    expect(fallback).not.toHaveBeenCalled()
+  })
+  it('tries the older way when the clipboard refuses or is missing', async () => {
+    const refuse = { writeText: async () => Promise.reject(new Error('NotAllowedError')) }
+    expect(await copyText('hello', refuse, () => true)).toBe(true)
+    expect(await copyText('hello', undefined, () => true)).toBe(true)
+  })
+  it('says so when nothing worked', async () => {
+    const refuse = { writeText: async () => Promise.reject(new Error('NotAllowedError')) }
+    expect(await copyText('hello', refuse, () => false)).toBe(false)
+  })
+})
+
+describe('How this works', () => {
+  const html = renderToStaticMarkup(createElement(HowItWorksContent))
+  it('covers every topic and links to the MCA website', () => {
+    for (const text of ['What is a CIN?', 'What is an LLPIN?', 'How a CIN is read', 'How an LLPIN is checked', 'What we check', 'What we do not check', 'Why a valid format is not proof', 'href="https://www.mca.gov.in/"', 'our code lists are not official']) {
+      expect(html).toContain(text)
+    }
+  })
+  it('explains its example the way the engine reads it', () => {
+    const parts = check('L17110MH1973PLC019786').results[0]!.parts
+    for (const { text, label } of parts) expect(html).toMatch(new RegExp(`>${text}</span> <span[^>]*>${label}<`))
+  })
+})
+node_modules
+dist
+*.log
+.DS_Store
+.env*
+.vercel
+dist
+127:@utility row-card {
+128-  &::before {
+129-    content: '';
+130-    display: block;
+131-    height: 0.75rem;
+132-  }
+133-  & > tr > * {
+134-    background-color: var(--color-panel);
+135-    border: 0 solid var(--color-line);
+136-    transition: border-color var(--panel);
+137-  }
+138-  & > tr:first-child > * {
+139-    border-top-width: 1px;
+140-  }
+141-  & > tr:first-child > :first-child {
+142-    border-left-width: 1px;
+143-    border-bottom-width: 1px;
+144-    border-radius: 1rem 0 0 1rem;
+145-  }
+146-  & > tr:first-child > :last-child {
+147-    border-right-width: 1px;
+148-    border-top-right-radius: 1rem;
+149-  }
+150-  & > tr:nth-child(2) > * {
+151-    border-right-width: 1px;
+152-    border-bottom-width: 1px;
+153-    border-bottom-right-radius: 1rem;
+154-  }
+155-  & > tr:nth-child(3) > * {
+156-    border-width: 0 1px 1px;
+157-    border-radius: 0 0 1rem 1rem;
+158-  }
+159-  &:has(> tr:nth-child(3)) {
+160-    & > tr:first-child > :first-child {
+161-      border-bottom-width: 0;
+162-      border-bottom-left-radius: 0;
+163-    }
+164-    & > tr:nth-child(2) > * {
+165-      border-bottom-width: 0;
+166-      border-bottom-right-radius: 0;
+167-    }
+168-  }
+169-  & > tr:first-child > :first-child {
+170-    background-image: linear-gradient(var(--color-gold), var(--color-gold));
+171-    background-repeat: no-repeat;
+172-    background-position: 0 50%;
+          <CircleAlert size={16} className="shrink-0" aria-hidden />
+          Paste at least one CIN or LLPIN, or try an example.
+        </p>
+      )}
+      {notChecked > 0 && (
+        <p className="mt-2 text-sm text-note">Only the first {formatCount(MAX_LINES)} identifiers will be checked.</p>
+      )}
+      {pasteBlocked && (
+        <p className="mt-2 text-sm text-note">
+          Your browser blocked pasting. Click in the box and press Ctrl+V, or hold and choose Paste on a phone.
+        </p>
+      )}
+      {undoMessage && (
+        <p className="mt-2 text-sm text-quiet">
+          {undoMessage}{' '}
+          <button type="button" onClick={props.onUndo} className="min-h-11 text-link rounded px-1 font-medium">
+            <span>Undo</span>
+          </button>
+        </p>
+      )}
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <button
+          type="submit"
+          className="check-button inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-main px-7 font-semibold text-on-main shadow-button big-text:px-3 sm:w-auto"
+        >
+          <span className="grid size-5 shrink-0 place-items-center text-gold" aria-hidden>
+            {showTick ? <Tick key={scan} /> : <ScanSearch size={20} className="check-icon" aria-hidden />}
+          </span>
+          Check identifiers
+        </button>
+        <button type="button" onClick={props.onPaste} className={QUIET_BUTTON}>
+          <ClipboardPaste size={16} className="max-sm:hidden" aria-hidden /> Paste
+        </button>
+        <button type="button" onClick={props.onExample} className={QUIET_BUTTON}>
+          <Sparkles size={16} className="max-sm:hidden" aria-hidden /> Try an example
+        </button>
+        <button type="button" onClick={props.onClear} disabled={text === ''} className={QUIET_BUTTON}>
+          <Eraser size={16} className="max-sm:hidden" aria-hidden /> Clear
+        </button>
+      </div>
+    </form>
+  )
+}
+Bash Run the tests before any change
+Failed
+npm test 2>&1 | tail -20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/specification.test.ts [ tests/specification.test.ts ]
+TypeError: Cannot read properties of undefined (reading 'config')
+ ❯ tests/specification.test.ts:16:1
+     14| const messages = (line: string) => check(line).errors.map((e) => e.mes…
+     15|
+     16| describe('valid CINs', () => {
+       | ^
+     17|   it.each([
+     18|     ['L17110MH1973PLC019786', 'Listed', 'Maharashtra', '1973', 'Public…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+ Test Files  7 failed (7)
+      Tests  no tests
+   Start at  01:04:52
+   Duration  3.41s (worker 97%, environment 3%)
+All 7 test files already fail to load before I've changed anything. I need to know why before I can trust any results.
+
+Bash Show the first test failure and working folder
+pwd; npm test 2>&1 | head -40; node -e "console.log(process.cwd())"; node -v; ls node_modules/vitest/package.json && node -p "require('./node_modules/vitest/package.json').version"
+
+/c/Users/User/Downloads/filesure-cin-llpin-checker (1)/filesure-cin-llpin-checker
+
+> cin-llpin-checker@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/User/Downloads/filesure-cin-llpin-checker (1)/filesure-cin-llpin-checker
+
+ ❯ tests/edgeCases.test.ts (0 test)
+ ❯ tests/specification.test.ts (0 test)
+ ❯ tests/export.test.ts (0 test)
+ ❯ tests/motion.test.ts (0 test)
+ ❯ tests/interface.test.ts (0 test)
+(node:23696) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17624) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/history.test.ts (0 test)
+ ❯ tests/accessibility.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/accessibility.test.ts [ tests/accessibility.test.ts ]
+TypeError: Cannot read properties of undefined (reading 'config')
+ ❯ tests/accessibility.test.ts:19:1
+     17|   renderToStaticMarkup(createElement(View, { results: check(text).resu…
+     18|
+     19| describe('spoken messages', () => {
+       | ^
+     20|   it('gives the counts after a check, and never the list', () => {
+     21|     const { summary } = check('AAA-1234\nAAA-1234\nHELLO')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/edgeCases.test.ts [ tests/edgeCases.test.ts ]
+TypeError: Cannot read properties of undefined (reading 'config')
+ ❯ tests/edgeCases.test.ts:10:1
+      8| const check = (line: string) => checkIdentifiers(line, YEAR).results[0…
+      9|
+     10| describe('code lists', () => {
+       | ^
+c:\Users\User\Downloads\filesure-cin-llpin-checker (1)\filesure-cin-llpin-checker
+v26.15.1
+node_modules/vitest/package.json
+5.1.2
+PowerShell Run the tests from the folder with a capital drive letter
+(Get-Location).Path; Set-Location -LiteralPath 'C:\Users\User\Downloads\filesure-cin-llpin-checker (1)\filesure-cin-llpin-checker'; node -e "console.log(process.cwd())"; npm test | Select-Object -Last 15
+
+C:\Users\User\Downloads\filesure-cin-llpin-checker (1)\filesure-cin-llpin-checker
+C:\Users\User\Downloads\filesure-cin-llpin-checker (1)\filesure-cin-llpin-checker
+(node:23440) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17012) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+> cin-llpin-checker@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/User/Downloads/filesure-cin-llpin-checker (1)/filesure-cin-llpin-checker
+
+ Test Files  7 passed (7)
+      Tests  159 passed (159)
+   Start at  01:05:06
+   Duration  2.53s (import 64%, tests 27%, transform 8%, worker 1%)
+Vitest breaks when the folder path starts with a lowercase c:, so I'm running everything from C:\, where all 159 tests pass. Making the edits next.
+Bash Apply both fixes and add the undo helper
+cat > src/utils/undo.ts <<'EOF'
+/** What "Undo" brings back, and the sentence shown next to it. */
+export interface Undo {
+  text: string
+  message: string
+}
+
+/**
+ * The way back after the box was cleared or replaced, for the example list as
+ * well as for the user's own. Null when the box was empty or did not change.
+ */
+export function undoFor(previous: string, next: string, message: string): Undo | null {
+  return previous.trim() === '' || previous === next ? null : { text: previous, message }
+}
+EOF
+python - <<'EOF'
+import re
+def sub(path, pairs):
+    raw=open(path,encoding='utf-8',newline='').read()
+    crlf='\r\n' in raw
+    s=raw.replace('\r\n','\n')
+    for a,b in pairs:
+        assert s.count(a)==1,(path,a,s.count(a))
+        s=s.replace(a,b)
+    open(path,'w',encoding='utf-8',newline='').write(s.replace('\n','\r\n') if crlf else s)
+
+sub('src/App.tsx',[
+("import { formatDateTime } from './utils/format'\n","import { formatDateTime } from './utils/format'\nimport { undoFor, type Undo } from './utils/undo'\n"),
+("useState<{ text: string; message: string } | null>(null)","useState<Undo | null>(null)"),
+("""  /** Replaces the box, and offers "Undo" if the user's own text was in it. */
+  function replaceText(value: string, message: string): boolean {
+    const isOwnText = text.trim() !== '' && text !== EXAMPLE && text !== value
+    setUndo(isOwnText ? { text, message } : null)
+    setText(value)
+    setShowEmptyError(false)
+    setPasteBlocked(false)
+    return isOwnText
+  }
+""","""  /** Replaces the box. Returns true if "Undo" can bring the previous text back. */
+  function replaceText(value: string, message: string, previous = text): boolean {
+    const nextUndo = undoFor(previous, value, message)
+    setUndo(nextUndo)
+    setText(value)
+    setShowEmptyError(false)
+    setPasteBlocked(false)
+    return nextUndo !== null
+  }
+"""),
+("replaceText(next, 'Your clipboard was added.')","replaceText(next, 'Your clipboard was added.', current)"),
+])
+
+sub('src/components/ResultsTable.tsx',[
+("import type { CheckResult } from '../engine/types'\nimport { factColumns } from","import type { CheckResult, Fact } from '../engine/types'\nimport { factColumns, type FactColumn } from"),
+("""/**
+ * Laptop view.""","""/** Here State and Year of an LLPIN each get their own cell, under their own heading. */
+function tableColumns(result: CheckResult): FactColumn[] {
+  return factColumns(result).flatMap((column) =>
+    column.fact.status === 'not-contained'
+      ? Array.from({ length: column.span }, (_, i) => ({ ...column, label: `${column.label} ${i + 1}`, span: 1 }))
+      : [column],
+  )
+}
+
+/** The full answer is too long for the Year column, so only screen readers get it. */
+function TableFact({ fact }: { fact: Fact }) {
+  if (fact.status !== 'not-contained') return <FactText fact={fact} />
+  return (
+    <span className="text-quiet">
+      <span aria-hidden>Not in LLPIN</span>
+      <span className="sr-only">{fact.text}</span>
+    </span>
+  )
+}
+
+/**
+ * Laptop view."""),
+("{factColumns(result).map(","{tableColumns(result).map("),
+("                  <FactText fact={fact} />\n","                  <TableFact fact={fact} />\n"),
+('<ResultDetails result={result} heading="h3" />','<ResultDetails result={result} heading="h3" explainLlpin />'),
+])
+
+sub('src/components/ResultDetails.tsx',[
+("function Breakdown({ result }: { result: CheckResult }) {","function Breakdown({ result, explainLlpin }: { result: CheckResult; explainLlpin: boolean }) {"),
+("""        <p>An LLPIN is three letters and four digits. They carry no state, year or activity.</p>
+""","""        <p>An LLPIN is three letters and four digits. They carry no state, year or activity.</p>
+        {explainLlpin && result.valid && (
+          <p className="mt-1">An LLPIN is a serial number. It does not contain a state or year.</p>
+        )}
+"""),
+("""/** Everything that is shown only after "View details". */
+export function ResultDetails({ result, heading }: { result: CheckResult; heading: Heading }) {
+""","""interface DetailsProps {
+  result: CheckResult
+  heading: Heading
+  /** The table shortens State and Year of an LLPIN, so its details say why they are missing. */
+  explainLlpin?: boolean
+}
+
+/** Everything that is shown only after "View details". */
+export function ResultDetails({ result, heading, explainLlpin = false }: DetailsProps) {
+"""),
+("<Breakdown result={result} />","<Breakdown result={result} explainLlpin={explainLlpin} />"),
+])
+EOF
+git diff --stat; (npm run preview -- --help >/dev/null 2>&1); ls dist | head
+
+warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/ResultDetails.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/ResultsTable.tsx', LF will be replaced by CRLF the next time Git touches it
+ src/App.tsx                      | 15 ++++++++-------
+ src/components/ResultDetails.tsx | 16 +++++++++++++---
+ src/components/ResultsTable.tsx  | 30 +++++++++++++++++++++++++-----
+ 3 files changed, 46 insertions(+), 15 deletions(-)
+assets
+favicon.svg
+index.html
+PowerShell Start the dev server for the browser check
+Failed
+Set-Location -LiteralPath 'C:\Users\User\Downloads\filesure-cin-llpin-checker (1)\filesure-cin-llpin-checker'; npx vite --port 5199 --strictPort --host 127.0.0.1
+
+Started in the background · bl5kts1yx
+ Command running in background with ID: bl5kts1yx. Output is being written to: C:\Users\User\AppData\Local\Temp\claude\ae5dda7a3ba71966\3b123f8e-4ab0-48f1-a635-32e166b618ee\tasks\bl5kts1yx.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+The browser tools are ready. Next I'll measure every cell at the three widths.
+
+Playwright plugin MCP browser run code unsafe
+Failed
+### Error
+Error: page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:5199/
+Call log:
+␛[2m  - navigating to "http://127.0.0.1:5199/", waiting until "load"␛[22m
+Command “Start the dev server for the browser check” Exit code 1
+The dev server stopped, so I'll check why.
+
+Bash Read the dev server's error output
+cat "C:/Users/User/AppData/Local/Temp/claude/ae5dda7a3ba71966/3b123f8e-4ab0-48f1-a635-32e166b618ee/tasks/bl5kts1yx.output"
+
+error when starting dev server:
+  Plugin: vite:command-lock
+  Error: Found another Vite dev process for this project at http://localhost:5173/ (PID 25192).
+  Pass --bypass-lock to bypass this check.
+      at scanCommandLocks (file:///C:/Users/User/Downloads/filesure-cin-llpin-checker%20(1)/filesure-cin-llpin-checker/node_modules/vite/dist/node/cli.js:751:9)
+      at async Object.publish (file:///C:/Users/User/Downloads/filesure-cin-llpin-checker%20(1)/filesure-cin-llpin-checker/node_modules/vite/dist/node/cli.js:818:4)
+      at async BasicMinimalPluginContext.configureServer (file:///C:/Users/User/Downloads/filesure-cin-llpin-checker%20(1)/filesure-cin-llpin-checker/node_modules/vite/dist/node/cli.js:862:3)
+      at async applyMiddlewares (file:///C:/Users/User/Downloads/filesure-cin-llpin-checker%20(1)/filesure-cin-llpin-checker/node_modules/vite/dist/node/chunks/node.js:26939:84)
+      at async _createServer (file:///C:/Users/User/Downloads/filesure-cin-llpin-checker%20(1)/filesure-cin-llpin-checker/node_modules/vite/dist/node/chunks/node.js:26851:3)
+      at async CAC.<anonymous> (file:///C:/Users/User/Downloads/filesure-cin-llpin-checker%20(1)/filesure-cin-llpin-checker/node_modules/vite/dist/node/cli.js:975:18) {
+    plugin: 'vite:command-lock',
+    hook: 'configureServer'
+  }
+
+[exited with code 1]
+PowerShell See whether the port is taken or reserved
+Get-NetTCPConnection -LocalPort 5199 -ErrorAction SilentlyContinue | Select-Object LocalAddress,State,OwningProcess; netsh interface ipv4 show excludedportrange protocol=tcp
+
+Protocol tcp Port Exclusion Ranges
+
+Start Port    End Port      
+----------    --------      
+      5357        5357      
+
+* - Administered port exclusions.
+Your own dev server is already running for this project on port 5173. I'll leave it alone and just load pages from it, since it serves these same files.
+
+Playwright plugin MCP browser run code unsafe
+Result
+"{"1200":{"pageOverflow":0,"clientWidth":1185,"heads":[["Line",24,64],["Number",88,226],["Result",314,144],["Entity",458,80],["Listing",538,122],["State",660,109],["Year",769,82],["Company type",851,186],["Details",1037,124]],"rows":[[{"t":"1","left":24,"w":64,"textLeft":49,"textW":9,"roomRight":30,"h":104,"span":1},{"t":"AAA-8637","left":88,"w":226,"textLeft":88,"textW":77,"roomRight":149,"h":63,"span":1},{"t":"Format valid","left":314,"w":144,"textLeft":314,"textW":122,"roomRight":22,"h":63,"span":1},{"t":"LLP","left":458,"w":80,"textLeft":458,"textW":24,"roomRight":56,"h":63,"span":1},{"t":"Does not apply","left":538,"w":122,"textLeft":538,"textW":100,"roomRight":22,"h":63,"span":1},{"t":"Not in LLPIN Not contained in an LLPIN","left":660,"w":109,"textLeft":660,"textW":258,"roomRight":-150,"h":63,"span":1},{"t":"Not in LLPIN Not contained in an LLPIN","left":769,"w":82,"textLeft":769,"textW":215,"roomRight":-133,"h":63,"span":1},{"t":"Does not apply","left":851,"w":186,"textLeft":851,"textW":100,"roomRight":86,"h":63,"span":1},{"t":"View details for line 1","left":1037,"w":124,"textLeft":1037,"textW":99,"roomRight":25,"h":63,"span":1}],[{"t":"2","left":24,"w":64,"textLeft":49,"textW":9,"roomRight":30,"h":83,"span":1},{"t":"L17110MH1973PLC019786","left":88,"w":226,"textLeft":88,"textW":202,"roomRight":24,"h":42,"span":1},{"t":"Format valid","left":314,"w":144,"textLeft":314,"textW":122,"roomRight":22,"h":42,"span":1},{"t":"Company","left":458,"w":80,"textLeft":458,"textW":63,"roomRight":17,"h":42,"span":1},{"t":"Listed","left":538,"w":122,"textLeft":538,"textW":41,"roomRight":81,"h":42,"span":1},{"t":"Maharashtra","left":660,"w":109,"textLeft":660,"textW":85,"roomRight":24,"h":42,"span":1},{"t":"1973","left":769,"w":82,"textLeft":769,"textW":36,"roomRight":46,"h":42,"span":1},{"t":"Public limited company","left":851,"w":186,"textLeft":851,"textW":157,"roomRight":29,"h":42,"span":1},{"t":"View details for line 2","left":1037,"w":124,"textLeft":1037,"textW":99,"roomRight":25,"h":42,"span":1}],[{"t":"3","left":24,"w":64,"textLeft":49,"textW":9,"roomRight":30,"h":104,"span":1},{"t":"AAAA1234","left":88,"w":226,"textLeft":88,"textW":77,"roomRight":149,"h":63,"span":1},{"t":"Invalid format","left":314,"w":144,"textLeft":314,"textW":133,"roomRight":11,"h":63,"span":1},{"t":"LLP","left":458,"w":80,"textLeft":458,"textW":24,"roomRight":56,"h":63,"span":1},{"t":"Does not apply","left":538,"w":122,"textLeft":538,"textW":100,"roomRight":22,"h":63,"span":1},{"t":"Not in LLPIN Not contained in an LLPIN","left":660,"w":109,"textLeft":660,"textW":258,"roomRight":-150,"h":63,"span":1},{"t":"Not in LLPIN Not contained in an LLPIN","left":769,"w":82,"textLeft":769,"textW":215,"roomRight":-133,"h":63,"span":1},{"t":"Does not apply","left":851,"w":186,"textLeft":851,"textW":100,"roomRight":86,"h":63,"span":1},{"t":"View details for line 3","left":1037,"w":124,"textLeft":1037,"textW":99,"roomRight":25,"h":63,"span":1}]]},"1280":{"pageOverflow":0,"clientWidth":1265,"heads":[["Line",24,64],["Number",88,226],["Result",314,144],["Entity",458,80],["Listing",538,122],["State",660,189],["Year",849,82],["Company type",931,186],["Details",1117,124]],"rows":[[{"t":"1","left":24,"w":64,"textLeft":49,"textW":9,"roomRight":30,"h":104,"span":1},{"t":"AAA-8637","left":88,"w":226,"textLeft":88,"textW":77,"roomRight":149,"h":63,"span":1},{"t":"Format valid","left":314,"w":144,"textLeft":314,"textW":122,"roomRight":22,"h":63,"span":1},{"t":"LLP","left":458,"w":80,"textLeft":458,"textW":24,"roomRight":56,"h":63,"span":1},{"t":"Does not apply","left":538,"w":122,"textLeft":538,"textW":100,"roomRight":22,"h":63,"span":1},{"t":"Not in LLPIN Not contained in an LLPIN","left":660,"w":189,"textLeft":660,"textW":258,"roomRight":-70,"h":63,"span":1},{"t":"Not in LLPIN Not contained in an LLPIN","left":849,"w":82,"textLeft":849,"textW":215,"roomRight":-133,"h":63,"span":1},{"t":"Does not apply","left":931,"w":186,"textLeft":931,"textW":100,"roomRight":86,"h":63,"span":1},{"t":"View details for line 1","left":1117,"w":124,"textLeft":1117,"textW":99,"roomRight":25,"h":63,"span":1}],[{"t":"2","left":24,"w":64,"textLeft":49,"textW":9,"roomRight":30,"h":83,"span":1},{"t":"L17110MH1973PLC019786","left":88,"w":226,"textLeft":88,"textW":202,"roomRight":24,"h":42,"span":1},{"t":"Format valid","left":314,"w":144,"textLeft":314,"textW":122,"roomRight":22,"h":42,"span":1},{"t":"Company","left":458,"w":80,"textLeft":458,"textW":63,"roomRight":17,"h":42,"span":1},{"t":"Listed","left":538,"w":122,"textLeft":538,"textW":41,"roomRight":81,"h":42,"span":1},{"t":"Maharashtra","left":660,"w":189,"textLeft":660,"textW":85,"roomRight":104,"h":42,"span":1},{"t":"1973","left":849,"w":82,"textLeft":849,"textW":36,"roomRight":46,"h":42,"span":1},{"t":"Public limited company","left":931,"w":186,"textLeft":931,"textW":157,"roomRight":29,"h":42,"span":1},{"t":"View details for line 2","left":1117,"w":124,"textLeft":1117,"textW":99,"roomRight":25,"h":42,"span":1}],[{"t":"3","left":24,"w":64,"textLeft":49,"textW":9,"roomRight":30,"h":104,"span":1},{"t":"AAAA1234","left":88,"w":226,"textLeft":88,"textW":77,"roomRight":149,"h":63,"span":1},{"t":"Invalid format","left":314,"w":144,"textLeft":314,"textW":133,"roomRight":11,"h":63,"span":1},{"t":"LLP","left":458,"w":80,"textLeft":458,"textW":24,"roomRight":56,"h":63,"span":1},{"t":"Does not apply","left":538,"w":122,"textLeft":538,"textW":100,"roomRight":22,"h":63,"span":1},{"t":"Not in LLPIN Not contained in an LLPIN","left":660,"w":189,"textLeft":660,"textW":258,"roomRight":-70,"h":63,"span":1},{"t":"Not in LLPIN Not contained in an LLPIN","left":849,"w":82,"textLeft":849,"textW":215,"roomRight":-133,"h":63,"span":1},{"t":"Does not apply","left":931,"w":186,"textLeft":931,"textW":100,"roomRight":86,"h":63,"span":1},{"t":"View details for line 3","left":1117,"w":124,"textLeft":1117,"textW":99,"roomRight":25,"h":63,"span":1}]]},"1440":{"pageOverflow":0,"clientWidth":1425,"heads":[["Line",72,64],["Number",136,226],["Result",362,144],["Entity",506,80],["Listing",586,122],["State",708,252],["Year",960,82],["Company type",1042,186],["Details",1228,124]],"rows":[[{"t":"1","left":72,"w":64,"textLeft":97,"textW":9,"roomRight":30,"h":104,"span":1},{"t":"AAA-8637","left":136,"w":226,"textLeft":136,"textW":77,"roomRight":149,"h":63,"span":1},{"t":"Format valid","left":362,"w":144,"textLeft":362,"textW":122,"roomRight":22,"h":63,"span":1},{"t":"LLP","left":506,"w":80,"textLeft":506,"textW":24,"roomRight":56,"h":63,"span":1},{"t":"Does not apply","left":586,"w":122,"textLeft":586,"textW":100,"roomRight":22,"h":63,"span":1},{"t":"Not in LLPIN Not contained in an LLPIN","left":708,"w":252,"textLeft":708,"textW":258,"roomRight":-6,"h":63,"span":1},{"t":"Not in LLPIN Not contained in an LLPIN","left":960,"w":82,"textLeft":960,"textW":215,"roomRight":-133,"h":63,"span":1},{"t":"Does not apply","left":1042,"w":186,"textLeft":1042,"textW":100,"roomRight":86,"h":63,"span":1},{"t":"View details for line 1","left":1228,"w":124,"textLeft":1229,"textW":99,"roomRight":25,"h":63,"span":1}],[{"t":"2","left":72,"w":64,"textLeft":97,"textW":9,"roomRight":30,"h":83,"span":1},{"t":"L17110MH1973PLC019786","left":136,"w":226,"textLeft":136,"textW":202,"roomRight":24,"h":42,"span":1},{"t":"Format valid","left":362,"w":144,"textLeft":362,"textW":122,"roomRight":22,"h":42,"span":1},{"t":"Company","left":506,"w":80,"textLeft":506,"textW":63,"roomRight":17,"h":42,"span":1},{"t":"Listed","left":586,"w":122,"textLeft":586,"textW":41,"roomRight":81,"h":42,"span":1},{"t":"Maharashtra","left":708,"w":252,"textLeft":708,"textW":85,"roomRight":167,"h":42,"span":1},{"t":"1973","left":960,"w":82,"textLeft":960,"textW":36,"roomRight":46,"h":42,"span":1},{"t":"Public limited company","left":1042,"w":186,"textLeft":1042,"textW":157,"roomRight":29,"h":42,"span":1},{"t":"View details for line 2","left":1228,"w":124,"textLeft":1229,"textW":99,"roomRight":25,"h":42,"span":1}],[{"t":"3","left":72,"w":64,"textLeft":97,"textW":9,"roomRight":30,"h":104,"span":1},{"t":"AAAA1234","left":136,"w":226,"textLeft":136,"textW":77,"roomRight":149,"h":63,"span":1},{"t":"Invalid format","left":362,"w":144,"textLeft":362,"textW":133,"roomRight":11,"h":63,"span":1},{"t":"LLP","left":506,"w":80,"textLeft":506,"textW":24,"roomRight":56,"h":63,"span":1},{"t":"Does not apply","left":586,"w":122,"textLeft":586,"textW":100,"roomRight":22,"h":63,"span":1},{"t":"Not in LLPIN Not contained in an LLPIN","left":708,"w":252,"textLeft":708,"textW":258,"roomRight":-6,"h":63,"span":1},{"t":"Not in LLPIN Not contained in an LLPIN","left":960,"w":82,"textLeft":960,"textW":215,"roomRight":-133,"h":63,"span":1},{"t":"Does not apply","left":1042,"w":186,"textLeft":1042,"textW":100,"roomRight":86,"h":63,"span":1},{"t":"View details for line 3","left":1228,"w":124,"textLeft":1229,"textW":99,"roomRight":25,"h":63,"span":1}]]}}"
+
+Ran Playwright code
+
+await (async (page) => {
+  const out = {};
+  for (const width of [1200, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto('http://localhost:5173/');
+    await page.locator('#numbers').fill('AAA-8637\nL17110MH1973PLC019786\nAAAA1234');
+    await page.getByRole('button', { name: 'Check identifiers' }).click();
+    await page.waitForTimeout(3500);
+    out[width] = await page.evaluate(() => {
+      const table = document.querySelector('table');
+      if (!table) return 'no table';
+      const heads = [...table.querySelectorAll('thead th')];
+      const textRects = (el) => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()].filter(x => x.width > 2); };
+      return {
+        pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        clientWidth: document.documentElement.clientWidth,
+        heads: heads.map(h => [h.textContent, Math.round(h.getBoundingClientRect().left), Math.round(h.getBoundingClientRect().width)]),
+        rows: [...table.querySelectorAll('tbody')].map(b => [...b.rows[0].cells].map(c => {
+          const box = c.getBoundingClientRect(); const rs = textRects(c);
+          const right = Math.max(...rs.map(r => r.right)); const lefts = Math.min(...rs.map(r => r.left));
+          return { t: c.innerText.replace(/\s+/g, ' '), left: Math.round(box.left), w: Math.round(box.width), textLeft: Math.round(lefts), textW: Math.round(right - lefts), roomRight: Math.round(box.right - right), h: Math.round(box.height), span: c.colSpan };
+        })),
+      };
+    });
+  }
+  return JSON.stringify(out);
+})(page);
+Page
+Page URL: http://localhost:5173/
+Page Title: CIN & LLPIN Checker
+Events
+New console entries: .playwright-mcp\console-2026-12-28T19-35-50-991Z.log#L1-L3
+The columns line up, but the CIN row is 42px versus 63px for the LLPIN rows, because "Not in LLPIN" wraps in the Year column. I'm measuring the real text widths to see if spare pixels elsewhere can keep it on one line.
+Bash List the possible company type and state texts
+cat src/data/companyTypes.ts src/data/stateCodes.ts; ls -la .playwright-mcp 2>/dev/null; git status --short
+
+// Letters 13 to 15 of a CIN.
+//
+// Not an official list: we found no MCA page with every code. Sources:
+//   https://taxguru.in/company-law/corporate-identity-number-cin-structure-cin.html
+//   https://www.falconebiz.com/blogs/cin-number-meaning-format-and-state-codes-explained.html
+//   https://learn.cspratik.com/docs/other-resources/state-codes-cin-format/
+
+export interface CompanyType {
+  name: string
+  /** False when our sources disagree about what the code means. */
+  confirmed: boolean
+}
+
+const type = (name: string): CompanyType => ({ name, confirmed: true })
+
+export const COMPANY_TYPES: Readonly<Record<string, CompanyType>> = {
+  PLC: type('Public limited company'),
+  PTC: type('Private limited company'),
+  OPC: type('One person company'),
+  NPL: type('Not-for-profit company (section 8, earlier section 25)'),
+  GOI: type('Government company (Government of India)'),
+  SGC: type('Government company (State government)'),
+  FTC: type('Private company, subsidiary of a foreign company'),
+  ULL: type('Public company, unlimited liability'),
+  ULT: type('Private company, unlimited liability'),
+  GAP: type('Public company, guarantee or association type'),
+  GAT: type('Private company, guarantee or association type'),
+  // One source says "financial leasing company", another says "public
+  // subsidiary of a foreign company". We say so instead of picking one.
+  FLC: { name: 'Recognised code (FLC), meaning not confirmed', confirmed: false },
+}
+// Letters 7 and 8 of a CIN.
+//
+// We found no official MCA page that lists every code, so this is NOT an
+// official list. It was compiled from, and compared against:
+//   https://www.falconebiz.com/blogs/cin-number-meaning-format-and-state-codes-explained.html
+//   https://learn.cspratik.com/docs/other-resources/state-codes-cin-format/
+// New Registrar offices from 16 February 2026:
+//   https://pib.gov.in/PressReleasePage.aspx?PRID=2210213
+
+export const STATE_CODES: Readonly<Record<string, string>> = {
+  AN: 'Andaman and Nicobar',
+  AP: 'Andhra Pradesh',
+  AR: 'Arunachal Pradesh',
+  AS: 'Assam',
+  BR: 'Bihar',
+  CH: 'Chandigarh',
+  CT: 'Chhattisgarh',
+  CG: 'Chhattisgarh',
+  DD: 'Daman and Diu',
+  DL: 'Delhi',
+  DN: 'Dadra and Nagar Haveli',
+  GA: 'Goa',
+  GJ: 'Gujarat',
+  HP: 'Himachal Pradesh',
+  HR: 'Haryana',
+  JH: 'Jharkhand',
+  JK: 'Jammu and Kashmir',
+  KA: 'Karnataka',
+  KL: 'Kerala',
+  LD: 'Lakshadweep',
+  LH: 'Ladakh',
+  MH: 'Maharashtra',
+  ML: 'Meghalaya',
+  MN: 'Manipur',
+  MP: 'Madhya Pradesh',
+  MZ: 'Mizoram',
+  NL: 'Nagaland',
+  OR: 'Odisha',
+  OD: 'Odisha',
+  PB: 'Punjab',
+  PY: 'Puducherry',
+  RJ: 'Rajasthan',
+  SK: 'Sikkim',
+  TN: 'Tamil Nadu',
+  TG: 'Telangana',
+  TS: 'Telangana',
+  TR: 'Tripura',
+  UP: 'Uttar Pradesh',
+  UT: 'Uttarakhand',
+  UR: 'Uttarakhand',
+  WB: 'West Bengal',
+
+  // Codes of a Registrar office. Each still tells us the state.
+  PN: 'Maharashtra (Pune)',
+  TZ: 'Tamil Nadu (Coimbatore)',
+  // In use since the Registrar changes of 16 February 2026.
+  DC: 'Delhi',
+  UW: 'Uttar Pradesh (Noida)',
+  MR: 'Maharashtra (Navi Mumbai)',
+  ME: 'Maharashtra (Nagpur)',
+  WR: 'West Bengal',
+}
+total 9
+drwxr-xr-x 1 Dandelion 197121   0 Dec 29 01:05 .
+drwxr-xr-x 1 Dandelion 197121   0 Dec 29 01:05 ..
+-rw-r--r-- 1 Dandelion 197121   2 Dec 29 01:05 .gitignore
+-rw-r--r-- 1 Dandelion 197121 681 Dec 29 01:06 console-2026-12-28T19-35-50-991Z.log
+ M src/App.tsx
+ M src/components/ResultDetails.tsx
+ M src/components/ResultsTable.tsx
+?? src/utils/undo.ts
+Playwright plugin MCP browser run code unsafe
+Result
+"{"font":"15px / 22.5px \"IBM Plex Sans\", system-ui, sans-serif","year":84.4,"apply":100.1,"known":72.6,"unlisted":55.9,"notListed":65,"types":[["Not-for-profit company (section 8, earlier section 25)",355.8],["Private company, subsidiary of a foreign company",331.9],["Private company, guarantee or association type",317.2],["Recognised code (FLC), meaning not confirmed",315.9],["Public company, guarantee or association type",312],["Government company (Government of India)",300.6],["Government company (State government)",281.7],["Private company, unlimited liability",235],["Public company, unlimited liability",229.8],["Private limited company",162.3],["Public limited company",157.1],["One person company",142.7]],"states":[["Maharashtra (Navi Mumbai)",185.7],["Tamil Nadu (Coimbatore)",168],["Dadra and Nagar Haveli",157.9],["Andaman and Nicobar",149.2],["Maharashtra (Nagpur)",147.6],["Uttar Pradesh (Noida)",145.8],["Jammu and Kashmir",138.2],["Maharashtra (Pune)",132.7],["Arunachal Pradesh",127],["Himachal Pradesh",122.3],["Madhya Pradesh",111.3],["Andhra Pradesh",107.5],["Daman and Diu",102.4],["Uttar Pradesh",92.8],["Lakshadweep",92.4],["Chhattisgarh",85.6],["Maharashtra",84.7],["West Bengal",83.9],["Uttarakhand",83.7],["Puducherry",77.8],["Chandigarh",76.7],["Tamil Nadu",75.8],["Meghalaya",72.2],["Jharkhand",71.3],["Telangana",68.9],["Karnataka",68.4],["Rajasthan",66.7],["Nagaland",63.8],["Mizoram",57.7],["Haryana",56.1],["Manipur",55.2],["Gujarat",49.4],["Ladakh",48.6],["Tripura",47.8],["Odisha",46.9],["Punjab",46.6],["Assam",45.3],["Sikkim",45.1],["Kerala",42.9],["Bihar",35.6],["Delhi",34.7],["Goa",26.8]],"words":[["Lakshadweep",92.4],["(Coimbatore)",88.6],["Chhattisgarh",85.6],["Maharashtra",84.7],["Uttarakhand",83.7],["Puducherry",77.8],["Chandigarh",76.7],["Meghalaya",72.2]]}"
+
+Ran Playwright code
+
+await (async (page) => {
+  return JSON.stringify(await page.evaluate(async () => {
+    const types = await import('/src/data/companyTypes.ts'); const states = await import('/src/data/stateCodes.ts');
+    const strings = new Set();
+    const walk = (v) => { if (typeof v === 'string') strings.add(v); else if (v instanceof Map) { for (const x of v.values()) walk(x) } else if (v && typeof v === 'object') Object.values(v).forEach(walk) };
+    const td = document.querySelector('tbody tr td:nth-of-type(3)');
+    const s = document.createElement('span'); s.style.cssText = 'white-space:nowrap;position:absolute;visibility:hidden'; td.appendChild(s);
+    const w = (t) => { s.textContent = t; return +s.getBoundingClientRect().width.toFixed(1) };
+    const measure = (m) => { strings.clear(); walk({ ...m }); return [...strings].map(t => [t, w(t)]).sort((a, b) => b[1] - a[1]) };
+    const st = measure(states);
+    const words = [...new Set(st.flatMap(([t]) => t.split(' ')))].map(t => [t, w(t)]).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const r = { font: getComputedStyle(td).font, year: w('Not in LLPIN'), apply: w('Does not apply'), known: w('Not known'), unlisted: w('Unlisted'), notListed: w('Not listed'), types: measure(types), states: st, words };
+    s.remove(); return r;
+  }));
+})(page);
+Year only gets widened from 1240px up, since at 1200px "Uttar Pradesh" has under 1px to spare and widening would wrap the CIN rows. I'm adding the tests next.
+Bash Widen Year on wider screens and add tests
+python - <<'EOF'
+def sub(path, pairs):
+    raw=open(path,encoding='utf-8',newline='').read()
+    crlf='\r\n' in raw
+    s=raw.replace('\r\n','\n')
+    for a,b in pairs:
+        assert s.count(a)==1,(path,a,s.count(a))
+        s=s.replace(a,b)
+    open(path,'w',encoding='utf-8',newline='').write(s.replace('\n','\r\n') if crlf else s)
+
+sub('src/components/ResultsTable.tsx',[
+("""// Widths fit the longest usual answer, so that a row stays on one line.
+""","""// Widths fit the longest usual answer, so that a row stays on one line. Only from
+// 1240 px is there room for "Not in LLPIN" under Year; below that it takes two.
+"""),
+("['Year', 'w-[5.125rem]']","['Year', 'w-[5.125rem] min-[77.5rem]:w-[6.375rem]']"),
+])
+
+sub('tests/interface.test.ts',[
+("""describe('after View details', () => {
+""","""describe('an LLPIN in the wide table', () => {
+  const html = (View: typeof ResultsTable, text: string, open: number[] = []) =>
+    renderToStaticMarkup(createElement(View, { results: check(text).results, openLines: new Set(open), onToggle: () => {} }))
+  const SERIAL = 'An LLPIN is a serial number. It does not contain a state or year.'
+
+  /** The cells of the first row, each as its tags and words. */
+  const cells = (text: string) =>
+    html(ResultsTable, text).split('</tr>')[1]!.match(/<t[dh][ >].*?<\\/t[dh]>/g) ?? []
+
+  it.each(['AAA-8637', 'AAAA1234', 'AAA-12B4'])('gives State and Year of %s a cell each', (line) => {
+    const row = cells(line)
+    expect(row).toHaveLength(9) // as many as there are headings
+    for (const cell of row.slice(5, 7)) {
+      expect(cell).toContain('<span aria-hidden="true">Not in LLPIN</span>')
+      expect(cell).toContain('<span class="sr-only">Not contained in an LLPIN</span>')
+      expect(cell).not.toMatch(/colspan="[^1]/i)
+    }
+    expect(row.join('').match(/Not in LLPIN/g)).toHaveLength(2)
+  })
+  it('leaves a CIN row as it was', () => {
+    const row = cells('L17110MH1973PLC019786')
+    expect(row).toHaveLength(9)
+    expect(row[5]).toContain('Maharashtra')
+    expect(row[6]).toContain('1973')
+    expect(row.join('')).not.toContain('LLPIN')
+  })
+  it('keeps one wide cell for a CIN that could not be split', () => {
+    expect(cells('L17110MH1973PLC01978')[4]).toMatch(/colspan="4"/i)
+  })
+  it('says why in the details of a valid LLPIN only', () => {
+    expect(html(ResultsTable, 'AAA-8637', [1]).split(SERIAL)).toHaveLength(2)
+    for (const line of ['AAAA1234', 'L17110MH1973PLC019786', 'HELLO']) {
+      expect(html(ResultsTable, line, [1]), line).not.toContain(SERIAL)
+    }
+  })
+  it('does not change the phone cards', () => {
+    const card = html(ResultCards, 'AAA-8637', [1])
+    expect(card).toContain('State, year')
+    expect(card.match(/Not contained in an LLPIN/g)).toHaveLength(1)
+    expect(card).not.toContain('Not in LLPIN')
+    expect(card).not.toContain(SERIAL)
+  })
+})
+
+describe('after View details', () => {
+"""),
+])
+EOF
+cat > tests/undo.test.ts <<'EOF'
+// When "Undo" is offered, and what it brings back.
+import { describe, expect, it } from 'vitest'
+import { EXAMPLE } from '../src/example'
+import { undoFor } from '../src/utils/undo'
+
+const MESSAGE = 'Your list was cleared.'
+
+describe('Undo', () => {
+  it('is offered when the example is cleared or replaced', () => {
+    expect(undoFor(EXAMPLE, '', MESSAGE)).toEqual({ text: EXAMPLE, message: MESSAGE })
+    expect(undoFor(EXAMPLE, 'AAA-8637', MESSAGE)?.text).toBe(EXAMPLE)
+  })
+  it('is offered when the user’s own list is cleared or replaced', () => {
+    expect(undoFor('AAA-8637', '', MESSAGE)?.text).toBe('AAA-8637')
+    expect(undoFor('AAA-8637', EXAMPLE, MESSAGE)?.text).toBe('AAA-8637')
+  })
+  it('brings back exactly the previous text, with its spaces and empty lines', () => {
+    const typed = '  aaa 8637 \n\n\tL17110MH1973PLC019786\n\n'
+    expect(undoFor(typed, '', MESSAGE)?.text).toBe(typed)
+  })
+  it.each(['', ' ', '\n\n'])('is not offered when the box was empty (%j)', (empty) => {
+    expect(undoFor(empty, EXAMPLE, MESSAGE)).toBeNull()
+  })
+  it('is not offered when the text did not change', () => {
+    expect(undoFor(EXAMPLE, EXAMPLE, MESSAGE)).toBeNull()
+    expect(undoFor('AAA-8637', 'AAA-8637', MESSAGE)).toBeNull()
+  })
+})
+EOF
+grep -n "utils/\|tests/\|tests" README.md
+
+16:npm test        run the automated tests
+PowerShell Run the tests and the build
+Set-Location -LiteralPath 'C:\Users\User\Downloads\filesure-cin-llpin-checker (1)\filesure-cin-llpin-checker'; npm test; "TEST EXIT $LASTEXITCODE"; npm run build; "BUILD EXIT $LASTEXITCODE"
+
+> cin-llpin-checker@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/User/Downloads/filesure-cin-llpin-checker (1)/filesure-cin-llpin-checker
+
+(node:13352) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7164) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  8 passed (8)
+      Tests  173 passed (173)
+   Start at  01:07:11
+   Duration  2.89s (import 61%, tests 26%, transform 11%, worker 1%)
+
+TEST EXIT 0
+
+> cin-llpin-checker@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.6 building client environment for production...
+transforming...
+✓ 2746 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                              0.66 kB │ gzip:   0.40 kB
+dist/assets/ibm-plex-mono-latin-400-normal-DTeCSTVy.woff2   14.67 kB
+dist/assets/ibm-plex-mono-latin-500-normal-drBo8nZk.woff2   15.12 kB
+dist/assets/ibm-plex-sans-latin-400-normal-CvLX4pFo.woff2   24.14 kB
+dist/assets/newsreader-latin-500-normal-B-FPZf3t.woff2      25.14 kB
+dist/assets/ibm-plex-sans-latin-600-normal-BHbqmqLR.woff2   26.22 kB
+dist/assets/ibm-plex-sans-latin-500-normal-BHcJlBjt.woff2   26.25 kB
+dist/assets/newsreader-latin-500-italic-ExtYsIAV.woff2      27.00 kB
+dist/assets/index-BlgXwUVW.css                              42.93 kB │ gzip:   9.41 kB
+dist/assets/measure-BT2BmEVn.js                              2.83 kB │ gzip:   1.26 kB
+dist/assets/drag-measure-COy9BNZL.js                        14.60 kB │ gzip:   5.12 kB
+dist/assets/layout-fetched-CUKgZmWS.js                      36.30 kB │ gzip:  11.55 kB
+dist/assets/index-BpQyh05d.js                              412.72 kB │ gzip: 137.18 kB
+
+✓ built in 1.33s
+BUILD EXIT 0
+Playwright plugin MCP browser run code unsafe
+Result
+"{\n "1200": {\n  "overflow": 0,\n  "problems": [],\n  "rows": [\n   {\n    "height": 63,\n    "cells": 9,\n    "state": {\n     "gap": 24,\n     "lines": 1\n    },\n    "year": {\n     "gap": 41,\n     "lines": 2\n    },\n    "minGap": 22\n   },\n   {\n    "height": 42,\n    "cells": 9,\n    "state": {\n     "gap": 24,\n     "lines": 1\n    },\n    "year": {\n     "gap": 46,\n     "lines": 1\n    },\n    "minGap": 17\n   },\n   {\n    "height": 63,\n    "cells": 9,\n    "state": {\n     "gap": 24,\n     "lines": 1\n    },\n    "year": {\n     "gap": 41,\n     "lines": 2\n    },\n    "minGap": 21\n   }\n  ]\n },\n "1239": {\n  "overflow": 0,\n  "problems": [],\n  "rows": [\n   {\n    "height": 63,\n    "cells": 9,\n    "state": {\n     "gap": 64,\n     "lines": 1\n    },\n    "year": {\n     "gap": 41,\n     "lines": 2\n    },\n    "minGap": 22\n   },\n   {\n    "height": 42,\n    "cells": 9,\n    "state": {\n     "gap": 63,\n     "lines": 1\n    },\n    "year": {\n     "gap": 46,\n     "lines": 1\n    },\n    "minGap": 17\n   },\n   {\n    "height": 63,\n    "cells": 9,\n    "state": {\n     "gap": 64,\n     "lines": 1\n    },\n    "year": {\n     "gap": 41,\n     "lines": 2\n    },\n    "minGap": 21\n   }\n  ]\n },\n "1240": {\n  "overflow": 0,\n  "problems": [],\n  "rows": [\n   {\n    "height": 42,\n    "cells": 9,\n    "state": {\n     "gap": 44,\n     "lines": 1\n    },\n    "year": {\n     "gap": 18,\n     "lines": 1\n    },\n    "minGap": 18\n   },\n   {\n    "height": 42,\n    "cells": 9,\n    "state": {\n     "gap": 44,\n     "lines": 1\n    },\n    "year": {\n     "gap": 66,\n     "lines": 1\n    },\n    "minGap": 17\n   },\n   {\n    "height": 42,\n    "cells": 9,\n    "state": {\n     "gap": 44,\n     "lines": 1\n    },\n    "year": {\n     "gap": 18,\n     "lines": 1\n    },\n    "minGap": 18\n   }\n  ]\n },\n "1280": {\n  "overflow": 0,\n  "problems": [],\n  "rows": [\n   {\n    "height": 42,\n    "cells": 9,\n    "state": {\n     "gap": 84,\n     "lines": 1\n    },\n    "year": {\n     "gap": 18,\n     "lines": 1\n    },\n    "minGap": 18\n   },\n   {\n    "height": 42,\n    "cells": 9,\n    "state": {\n     "gap": 84,\n     "lines": 1\n    },\n    "year": {\n     "gap": 66,\n     "lines": 1\n    },\n    "minGap": 17\n   },\n   {\n    "height": 42,\n    "cells": 9,\n    "state": {\n     "gap": 84,\n     "lines": 1\n    },\n    "year": {\n     "gap": 18,\n     "lines": 1\n    },\n    "minGap": 18\n   }\n  ]\n },\n "1440": {\n  "overflow": 0,\n  "problems": [],\n  "rows": [\n   {\n    "height": 42,\n    "cells": 9,\n    "state": {\n     "gap": 148,\n     "lines": 1\n    },\n    "year": {\n     "gap": 18,\n     "lines": 1\n    },\n    "minGap": 18\n   },\n   {\n    "height": 42,\n    "cells": 9,\n    "state": {\n     "gap": 147,\n     "lines": 1\n    },\n    "year": {\n     "gap": 66,\n     "lines": 1\n    },\n    "minGap": 17\n   },\n   {\n    "height": 42,\n    "cells": 9,\n    "state": {\n     "gap": 148,\n     "lines": 1\n    },\n    "year": {\n     "gap": 18,\n     "lines": 1\n    },\n    "minGap": 18\n   }\n  ]\n },\n "aria": "- row \"1 AAA-8637 Format valid LLP Does not apply Not contained in an LLPIN Not contained in an LLPIN Does not apply View details for line 1\":\n  - cell \"1\"\n  - rowheader \"AAA-8637\"\n  - cell \"Format valid\"\n  - cell \"LLP\"\n  - cell \"Does not apply\"\n  - cell \"Not contained in an LLPIN\"\n  - cell \"Not contained in an LLPIN\"\n  - cell \"Does not apply\"\n  - cell \"View details for line 1\":\n    - button \"View details for line 1\""\n}"
+
+Ran Playwright code
+
+await (async (page) => {
+  const out = {};
+  for (const width of [1200, 1239, 1240, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 1100 });
+    await page.goto('http://localhost:5173/');
+    await page.locator('#numbers').fill('AAA-8637\nL17110MH1973PLC019786\nAAAA1234');
+    await page.getByRole('button', { name: 'Check identifiers' }).click();
+    await page.waitForTimeout(3500);
+    out[width] = await page.evaluate(() => {
+      const table = document.querySelector('table');
+      const heads = [...table.querySelectorAll('thead th')].map(h => Math.round(h.getBoundingClientRect().left * 10) / 10);
+      const visibleRects = (el) => {
+        const rs = []; const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        while (walk.nextNode()) { const n = walk.currentNode; if (n.parentElement.closest('.sr-only')) continue; const r = document.createRange(); r.selectNodeContents(n); rs.push(...r.getClientRects()); }
+        el.querySelectorAll('svg').forEach(s => rs.push(s.getBoundingClientRect())); return rs;
+      };
+      const problems = [];
+      const rows = [...table.querySelectorAll('tbody')].map((b, i) => {
+        const cells = [...b.rows[0].cells];
+        const info = cells.map((c, j) => {
+          const box = c.getBoundingClientRect(), rs = visibleRects(c);
+          const right = Math.max(...rs.map(r => r.right));
+          if (Math.abs(box.left - heads[j]) > 0.6) problems.push(`row ${i + 1} col ${j} not aligned`);
+          if (right > box.right + 0.5) problems.push(`row ${i + 1} col ${j} runs out by ${right - box.right}`);
+          for (let p = c; p !== table; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible' && p.scrollWidth > p.clientWidth + 1) problems.push(`row ${i + 1} col ${j} clipped`);
+          return { gap: Math.round(box.right - right), lines: new Set(rs.filter(r => r.width).map(r => Math.round(r.bottom / 12))).size };
+        });
+        return { height: Math.round(b.rows[0].getBoundingClientRect().height), cells: cells.length, state: info[5], year: info[6], minGap: Math.min(...info.slice(1).map(x => x.gap)) };
+      });
+      return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth, problems, rows };
+    });
+    if ([1200, 1280, 1440].includes(width)) await page.locator('table').screenshot({ path: `table-${width}.png` });
+  }
+  const row = page.locator('tbody').first().locator('tr').first();
+  out.aria = await row.ariaSnapshot();
+  return JSON.stringify(out, null, 1);
+})(page);
+Events
+New console entries: .playwright-mcp\console-2026-12-28T19-35-50-991Z.log#L4-L8
+Tests and build pass, the measurements show no overlap or cut-off, and screen readers get the full sentence in both cells. Now I'll look at the screenshots and run the Undo flows.
+
+Bash Find the screenshots and read the console log
+git status --short --ignored | grep -v node_modules; find . -name "table-1*.png" -not -path "./node_modules/*"; cat .playwright-mcp/*.log
+
+ M src/App.tsx
+ M src/components/ResultDetails.tsx
+ M src/components/ResultsTable.tsx
+ M tests/interface.test.ts
+?? src/utils/undo.ts
+?? table-1200.png
+?? table-1280.png
+?? table-1440.png
+?? tests/undo.test.ts
+!! .playwright-mcp/
+!! dist/
+./table-1200.png
+./table-1280.png
+./table-1440.png
+[     575ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=c4630f00:15794
+[    6082ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=c4630f00:15794
+[   11232ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=c4630f00:15794
+[   86958ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=c4630f00:15794
+[   94696ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=c4630f00:15794
+[  100633ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=c4630f00:15794
+[  106570ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=c4630f00:15794
+[  114025ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=c4630f00:15794
+Playwright plugin MCP browser run code unsafe
+Result
+"{\n "afterExample": {\n  "lines": 7,\n  "undo": 0,\n  "said": "Example added. Check finished. 7 checked, 4 valid, 3 invalid, 1 duplicate. ",\n  "results": 1\n },\n "afterClear": {\n  "box": "",\n  "undo": 1,\n  "said": "Your list was cleared. You can undo this.",\n  "results": 1,\n  "note": "Your list was cleared. Undo"\n },\n "afterUndo": {\n  "exact": true,\n  "focused": true,\n  "undo": 0,\n  "said": "Your list is back. ",\n  "results": 0\n },\n "exampleOverExample": {\n  "undo": 0,\n  "said": "Example added. Check finished. 7 checked, 4 valid, 3 invalid, 1 duplicate.",\n  "results": 1\n },\n "exampleIntoEmptyBox": {\n  "undo": 0,\n  "said": "Example added. Check finished. 7 checked, 4 valid, 3 invalid, 1 duplicate.",\n  "results": 1\n },\n "ownListExact": true,\n "ownListReplacedByExampleExact": true,\n "pasteOverExample": {\n  "box": "AAA-8637",\n  "undo": 1,\n  "said": "Pasted. 1 identifier in the box. ",\n  "results": 1\n },\n "pasteOverExampleExact": true,\n "typedWhilePasting": "AAA-1111\nAAA-2222\nAAA-3333",\n "typedWhilePastingUndo": "AAA-1111\nAAA-2222",\n "tableDetails": [\n  "Breakdown",\n  "",\n  "An LLPIN is three letters and four digits. They carry no state, year or activity.",\n  ""\n ],\n "phone": {\n  "dl": [\n   "Entity",\n   "LLP",\n   "Listing",\n   "Does not apply",\n   "State, year",\n   "Not contained in an LLPIN",\n   "Company type",\n   "Does not apply"\n  ],\n  "serialLine": false,\n  "overflow": 0\n }\n}"
+
+Ran Playwright code
+
+await (async (page) => {
+  const log = {};
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.goto('http://localhost:5173/');
+  const box = page.locator('#numbers');
+  const btn = (name) => page.getByRole('button', { name, exact: true });
+  const undo = btn('Undo');
+  const state = async () => ({ undo: await undo.count(), said: await page.locator('[role=status]').innerText(), results: await page.locator('table').count() });
+
+  await btn('Try an example').click();
+  const example = await box.inputValue();
+  log.afterExample = { lines: example.split('\n').length, ...(await state()) };
+  await btn('Clear').click(); await page.waitForTimeout(500);
+  log.afterClear = { box: await box.inputValue(), ...(await state()), note: await page.locator('p', { has: undo }).innerText() };
+  await undo.click(); await page.waitForTimeout(300);
+  log.afterUndo = { exact: (await box.inputValue()) === example, focused: await box.evaluate(e => e === document.activeElement), ...(await state()) };
+
+  await btn('Try an example').click();
+  log.exampleOverExample = await state();
+  await btn('Clear').click(); await btn('Try an example').click();
+  log.exampleIntoEmptyBox = await state();
+
+  const own = '  aaa 8637 \n\n\tL17110MH1973PLC019786\n\n';
+  await box.fill(own); await btn('Clear').click(); await undo.click();
+  log.ownListExact = (await box.inputValue()) === own;
+  await btn('Try an example').click(); await undo.click();
+  log.ownListReplacedByExampleExact = (await box.inputValue()) === own;
+
+  // Pasting over the example, and typing while the browser is still asking.
+  await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { readText: () => new Promise(r => { window.__give = r }) } }) });
+  await btn('Try an example').click(); await btn('Paste').click();
+  await page.evaluate(() => window.__give('AAA-8637')); await page.waitForTimeout(200);
+  log.pasteOverExample = { box: await box.inputValue(), ...(await state()) };
+  await undo.click(); log.pasteOverExampleExact = (await box.inputValue()) === example;
+  await box.fill('AAA-1111'); await btn('Paste').click(); await box.fill('AAA-1111\nAAA-2222');
+  await page.evaluate(() => window.__give('AAA-3333')); await page.waitForTimeout(200);
+  log.typedWhilePasting = await box.inputValue(); await undo.click();
+  log.typedWhilePastingUndo = await box.inputValue();
+
+  // Details in the table, then the phone cards.
+  await box.fill('AAA-8637\nL17110MH1973PLC019786\nAAAA1234');
+  await btn('Check identifiers').click(); await page.waitForTimeout(3300);
+  await page.locator('#toggle-1').click(); await page.waitForTimeout(600);
+  log.tableDetails = (await page.locator('#details-1').innerText()).split('\n').slice(0, 4);
+  await page.locator('table').screenshot({ path: 'table-details.png' });
+  await page.setViewportSize({ width: 390, height: 900 }); await page.waitForTimeout(500);
+  const card = page.locator('li', { has: page.locator('#toggle-1') }).last();
+  log.phone = { dl: (await card.locator('dl').first().innerText()).split('\n').filter(Boolean), serialLine: (await card.innerText()).includes('serial number'), overflow: await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) };
+  return JSON.stringify(log, null, 1);
+})(page);
+Events
+New console entries: .playwright-mcp\console-2026-12-28T19-35-50-991Z.log#L9
+The Undo flows all restore the exact text. One thing to check: the old results were still on the page 0.5s after Clear, so I'll make sure they do go away. I'll also look at the screenshots.
+
+Playwright plugin MCP browser run code unsafe
+Result
+"[{"clearedAfterMs":0,"goneAfterMs":2387},{"clearedAfterMs":3500,"goneAfterMs":2365}]"
+
+Ran Playwright code
+
+await (async (page) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.goto('http://localhost:5173/');
+  const r = [];
+  for (const wait of [0, 3500]) {
+    await page.getByRole('button', { name: 'Try an example', exact: true }).click();
+    await page.waitForTimeout(wait);
+    await page.getByRole('button', { name: 'Clear', exact: true }).click();
+    const t = Date.now();
+    await page.locator('table').waitFor({ state: 'detached', timeout: 5000 });
+    r.push({ clearedAfterMs: wait, goneAfterMs: Date.now() - t });
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  }
+  return JSON.stringify(r);
+})(page);
+Events
+New console entries: .playwright-mcp\console-2026-12-28T19-35-50-991Z.log#L10
+Read table-1200.png
+Read table-1280.png
+Read table-1440.png
+Read table-details.png
+Screenshots check out at all three widths, but Clear takes about 2.4s to remove old results instead of the 0.18s fade the code asks for. I'm checking whether that's visible and whether it also happens with a plain list, then I'll tidy up.
+Playwright plugin MCP browser run code unsafe
+Result
+"[[4,"1.00"],[451,"0.00"],[2470,"removed"]]"
+
+Ran Playwright code
+
+await (async (page) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.goto('http://localhost:5173/');
+  await page.locator('#numbers').fill('AAA-8637\nL17110MH1973PLC019786');
+  await page.getByRole('button', { name: 'Check identifiers' }).click();
+  await page.waitForTimeout(3500);
+  return JSON.stringify(await page.evaluate(() => new Promise((done) => {
+    const section = document.querySelector('section[aria-label="Results"]'); const t0 = performance.now(); const seen = [];
+    [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Clear').click();
+    const tick = () => {
+      const t = Math.round(performance.now() - t0);
+      if (!section.isConnected) { seen.push([t, 'removed']); return done(seen); }
+      const o = (+getComputedStyle(section).opacity).toFixed(2);
+      if (!seen.length || seen.at(-1)[1] !== o) seen.push([t, o]);
+      if (t > 5000) return done(seen);
+      requestAnimationFrame(tick);
+    }; tick();
+  })).then(s => s.length > 14 ? [...s.slice(0, 4), '...', ...s.slice(-6)] : s));
+})(page);
+Events
+New console entries: .playwright-mcp\console-2026-12-28T19-35-50-991Z.log#L11
+Playwright plugin MCP browser close
+Result
+No open tabs. Navigate to a URL to create one.
+
+Ran Playwright code
+
+await browser.close();
+Bash Remove my screenshots and logs, then show the final diff
+rm -f table-1200.png table-1280.png table-1440.png table-details.png; rm -r .playwright-mcp; git status --short; git diff --stat; git diff src; git diff --quiet HEAD -- src/engine src/data src/utils/exportCsv.ts src/utils/copyResults.ts src/utils/describeResult.ts src/index.css src/components/ResultCards.tsx && echo "protected files unchanged"
+
+ M src/App.tsx
+ M src/components/ResultDetails.tsx
+ M src/components/ResultsTable.tsx
+ M tests/interface.test.ts
+?? src/utils/undo.ts
+?? tests/undo.test.ts
+warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/ResultDetails.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/ResultsTable.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tests/interface.test.ts', LF will be replaced by CRLF the next time Git touches it
+ src/App.tsx                      | 15 +++++++-------
+ src/components/ResultDetails.tsx | 16 ++++++++++++---
+ src/components/ResultsTable.tsx  | 35 +++++++++++++++++++++++++-------
+ tests/interface.test.ts          | 44 ++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 93 insertions(+), 17 deletions(-)
+warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/ResultDetails.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/ResultsTable.tsx', LF will be replaced by CRLF the next time Git touches it
+diff --git a/src/App.tsx b/src/App.tsx
+index 269586f..210619e 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -31,6 +31,7 @@ import {
+   announcePasted,
+ } from './utils/announcements'
+ import { formatDateTime } from './utils/format'
++import { undoFor, type Undo } from './utils/undo'
+ 
+ const TITLE = 'CIN & LLPIN Checker'
+ 
+@@ -70,7 +71,7 @@ export default function App() {
+   const [checked, setChecked] = useState<Checked | null>(null)
+   const [showEmptyError, setShowEmptyError] = useState(false)
+   const [pasteBlocked, setPasteBlocked] = useState(false)
+-  const [undo, setUndo] = useState<{ text: string; message: string } | null>(null)
++  const [undo, setUndo] = useState<Undo | null>(null)
+   const [announcement, setAnnouncement] = useState<Announcement>({ id: 0, text: '' })
+   const [howOpen, setHowOpen] = useState(false)
+   /** The check for which we already said that the list changed. */
+@@ -140,14 +141,14 @@ export default function App() {
+     return isEmpty ? null : report
+   }
+ 
+-  /** Replaces the box, and offers "Undo" if the user's own text was in it. */
+-  function replaceText(value: string, message: string): boolean {
+-    const isOwnText = text.trim() !== '' && text !== EXAMPLE && text !== value
+-    setUndo(isOwnText ? { text, message } : null)
++  /** Replaces the box. Returns true if "Undo" can bring the previous text back. */
++  function replaceText(value: string, message: string, previous = text): boolean {
++    const nextUndo = undoFor(previous, value, message)
++    setUndo(nextUndo)
+     setText(value)
+     setShowEmptyError(false)
+     setPasteBlocked(false)
+-    return isOwnText
++    return nextUndo !== null
+   }
+ 
+   function changeText(value: string) {
+@@ -179,7 +180,7 @@ export default function App() {
+     const kept = current.trim() === '' || current === EXAMPLE ? '' : current.replace(/\n*$/, '\n')
+     const next = kept + pasted
+     if (checked && next !== checked.text) outdatedCheck.current = checked.id
+-    replaceText(next, 'Your clipboard was added.')
++    replaceText(next, 'Your clipboard was added.', current)
+     const { lines, notChecked } = splitLines(next)
+     announce(announcePasted(lines.length + notChecked))
+     inputRef.current?.focus()
+diff --git a/src/components/ResultDetails.tsx b/src/components/ResultDetails.tsx
+index 3f5779d..0b0c3dc 100644
+--- a/src/components/ResultDetails.tsx
++++ b/src/components/ResultDetails.tsx
+@@ -49,12 +49,15 @@ function Part({ part, index }: { part: CinPart; index: number }) {
+   )
+ }
+ 
+-function Breakdown({ result }: { result: CheckResult }) {
++function Breakdown({ result, explainLlpin }: { result: CheckResult; explainLlpin: boolean }) {
+   if (result.kind === 'unknown') return null
+   if (result.kind === 'llpin') {
+     return (
+       <Row title="Breakdown">
+         <p>An LLPIN is three letters and four digits. They carry no state, year or activity.</p>
++        {explainLlpin && result.valid && (
++          <p className="mt-1">An LLPIN is a serial number. It does not contain a state or year.</p>
++        )}
+       </Row>
+     )
+   }
+@@ -82,8 +85,15 @@ const OUTCOMES: Record<ChecklistItem['outcome'], { Icon: typeof Check; colour: s
+   skipped: { Icon: Minus, colour: 'text-quiet' },
+ }
+ 
++interface DetailsProps {
++  result: CheckResult
++  heading: Heading
++  /** The table shortens State and Year of an LLPIN, so its details say why they are missing. */
++  explainLlpin?: boolean
++}
++
+ /** Everything that is shown only after "View details". */
+-export function ResultDetails({ result, heading }: { result: CheckResult; heading: Heading }) {
++export function ResultDetails({ result, heading, explainLlpin = false }: DetailsProps) {
+   const { errors, notes, changes } = result
+   return (
+     <HeadingLevel value={heading}>
+@@ -93,7 +103,7 @@ export function ResultDetails({ result, heading }: { result: CheckResult; headin
+         aria-label={`Details for line ${result.lineNumber}`}
+         className="rounded-xl bg-soft p-4 md:p-6"
+       >
+-        <Breakdown result={result} />
++        <Breakdown result={result} explainLlpin={explainLlpin} />
+         {errors.length > 0 && (
+           <Row title={errors.length === 1 ? 'Problem' : `${errors.length} problems`}>
+             <ul className="space-y-1.5 text-invalid">
+diff --git a/src/components/ResultsTable.tsx b/src/components/ResultsTable.tsx
+index 4ca493d..df4383b 100644
+--- a/src/components/ResultsTable.tsx
++++ b/src/components/ResultsTable.tsx
+@@ -1,5 +1,5 @@
+-import type { CheckResult } from '../engine/types'
+-import { factColumns } from '../utils/describeResult'
++import type { CheckResult, Fact } from '../engine/types'
++import { factColumns, type FactColumn } from '../utils/describeResult'
+ import { Expandable } from './Expandable'
+ import { NumberText } from './NumberText'
+ import { ResultDetails } from './ResultDetails'
+@@ -13,7 +13,8 @@ export interface ResultsProps {
+   arriving?: boolean
+ }
+ 
+-// Widths fit the longest usual answer, so that a row stays on one line.
++// Widths fit the longest usual answer, so that a row stays on one line. Only from
++// 1240 px is there room for "Not in LLPIN" under Year; below that it takes two.
+ const COLUMNS: [label: string, width: string][] = [
+   ['Line', 'w-[4rem]'],
+   ['Number', 'w-[14.125rem]'],
+@@ -21,10 +22,30 @@ const COLUMNS: [label: string, width: string][] = [
+   ['Entity', 'w-[5rem]'],
+   ['Listing', 'w-[7.625rem]'],
+   ['State', 'w-auto'],
+-  ['Year', 'w-[5.125rem]'],
++  ['Year', 'w-[5.125rem] min-[77.5rem]:w-[6.375rem]'],
+   ['Company type', 'w-[11.625rem]'],
+ ]
+ 
++/** Here State and Year of an LLPIN each get their own cell, under their own heading. */
++function tableColumns(result: CheckResult): FactColumn[] {
++  return factColumns(result).flatMap((column) =>
++    column.fact.status === 'not-contained'
++      ? Array.from({ length: column.span }, (_, i) => ({ ...column, label: `${column.label} ${i + 1}`, span: 1 }))
++      : [column],
++  )
++}
++
++/** The full answer is too long for the Year column, so only screen readers get it. */
++function TableFact({ fact }: { fact: Fact }) {
++  if (fact.status !== 'not-contained') return <FactText fact={fact} />
++  return (
++    <span className="text-quiet">
++      <span aria-hidden>Not in LLPIN</span>
++      <span className="sr-only">{fact.text}</span>
++    </span>
++  )
++}
++
+ /**
+  * Laptop view. Each number is one card made of table rows: the answers, one line
+  * that explains the result, and the details when they are open. It stays a real
+@@ -60,9 +81,9 @@ export function ResultsTable({ results, openLines, onToggle, arriving = false }:
+               <td>
+                 <Status valid={result.valid} />
+               </td>
+-              {factColumns(result).map(({ label, fact, span }) => (
++              {tableColumns(result).map(({ label, fact, span }) => (
+                 <td key={label} colSpan={span}>
+-                  <FactText fact={fact} />
++                  <TableFact fact={fact} />
+                 </td>
+               ))}
+               <td className="!pr-6 text-right">
+@@ -76,7 +97,7 @@ export function ResultsTable({ results, openLines, onToggle, arriving = false }:
+             </tr>
+             <Expandable open={open} row>
+               <div className="px-6 pb-6">
+-                <ResultDetails result={result} heading="h3" />
++                <ResultDetails result={result} heading="h3" explainLlpin />
+               </div>
+             </Expandable>
+           </tbody>
+protected files unchanged
+Both fixes are in, and nothing is committed, pushed or deployed. All 173 tests pass (159 before, 14 new) and the build succeeds. No existing test had to change.
+
+What changed
+LLPIN rows
+
+State and Year each have their own cell saying "Not in LLPIN". Screen readers get "Not contained in an LLPIN" for both.
+The new line shows in View details for a valid LLPIN.
+Undo
+
+This wasn't done yet. Undo is now also offered when the example is cleared or replaced, and not when the box was empty or the text didn't change.
+I also fixed a related Paste bug: anything typed while the browser was asking for paste permission was lost on Undo.
+Files changed
+src/components/ResultsTable.tsx
+src/components/ResultDetails.tsx
+src/App.tsx
+src/utils/undo.ts (new)
+tests/interface.test.ts (5 kinds of check added)
+tests/undo.test.ts (new)
+Browser check
+Width	Overlap or cut-off	Columns line up	LLPIN rows
+1200px	None	Yes	Year wraps to two lines
+1280px	None	Yes	One line
+1440px	None	Yes	One line
+Try an example, then Clear, then Undo brings back the exact text. The results stay hidden until you press Check identifiers again, as before.
+
+Worth knowing
+Year column: I made it 20px wider from 1240px up so the text fits on one line. At 1200px there is no spare room without squeezing the CIN rows.
+Similar wording: View details already said LLPINs "carry no state, year or activity", so the new line partly repeats it. I left both.
+Phone cards: they are unchanged, so the new line appears only in the wide table.
+Empty gap after Clear: the old results fade out within half a second, but their space stays for about 2 seconds. It also happens with your own list, which these edits don't affect, so I left it alone.
+Running tests: npm test fails in all files if the terminal path starts with a lowercase c:. Open the folder as C:\... and it works.
